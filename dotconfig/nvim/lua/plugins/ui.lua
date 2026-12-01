@@ -69,18 +69,6 @@ return {
     },
   },
 
-  -- style windows with different colorschemes
-  {
-    "folke/styler.nvim",
-    event = "VeryLazy",
-    opts = {
-      themes = {
-        markdown = { colorscheme = "catppuccin" },
-        help = { colorscheme = "catppuccin", background = "dark" },
-      },
-    },
-  },
-
   {
     "nvim-mini/mini.hipatterns",
     opts = function(_, opts)

@@ -29,7 +29,6 @@ opt.textwidth = 80
 opt.ttimeoutlen = 0
 opt.virtualedit = "block"
 opt.wildignorecase = true
-opt.winblend = 10 -- Floating window blend
 opt.winminwidth = 10 -- Minimum window width
 opt.winwidth = 30
 opt.wrap = true

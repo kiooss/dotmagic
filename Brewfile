@@ -173,8 +173,6 @@ cask "qq"
 cask "rustdesk"
 # System monitor for the menu bar
 cask "stats"
-# Messaging app with a focus on speed and security
-cask "telegram"
 # Desktop client for Telegram messenger
 cask "telegram-desktop"
 # Video communication and virtual meeting platform

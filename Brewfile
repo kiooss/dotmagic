@@ -4,7 +4,6 @@ tap "felixkratz/formulae", "https://github.com/FelixKratz/homebrew-formulae"
 tap "homebrew/bundle"
 tap "homebrew/services"
 tap "nikitabobko/tap"
-tap "shivammathur/php"
 # Image format providing lossless and lossy compression for web images
 brew "webp"
 # Cryptography and SSL/TLS Toolkit

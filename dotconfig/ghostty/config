@@ -19,6 +19,10 @@ config-file = ?auto/theme.ghostty
 # font-family = "JetBrains Mono"
 # font-family = "Monaspace Argon Var"
 # font-family = "PlemolJP"
+# OpenMono Nerd (github.com/anomalyco/openmono, no brew cask; ttf copied to
+# ~/Library/Fonts) has no CJK, so UDEV Gothic NF stays next as the Japanese
+# fallback. To revert, delete the OpenMono line.
+# font-family = "OpenMono Nerd"
 font-family = "UDEV Gothic NF"
 # Explicit fallback chain for the glyphs UDEV Gothic lacks (Claude Code's
 # spinner ✢✳✻✽ → Menlo, ⏺⏵⏸⏱⧉ → STIX Two Math). Pinning the order keeps

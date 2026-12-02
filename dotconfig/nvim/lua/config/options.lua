@@ -2,17 +2,15 @@ local indent = 2
 local opt = vim.opt
 
 opt.backupskip = "/tmp/*,$TMPDIR/*,$TMP/*,$TEMP/*,*/shm/*,/private/var/*,.vault.vim"
-opt.breakat = [[\ \	;:,!?]]
-opt.breakindentopt = "shift:2,min:20"
-opt.diffopt:append({ "iwhite", "algorithm:patience" }) -- keep 0.12 defaults (linematch, inline:char, ...)
+opt.breakat = " \t;:,!?"
+-- no iwhite: gitsigns derives its diff opts from 'diffopt' and would hide whitespace-only changes
+opt.diffopt:append({ "algorithm:patience" }) -- keep 0.12 defaults (linematch, inline:char, ...)
 opt.fileencodings = "ucs-bom,utf-8,euc-jp,cp932,latin1"
-opt.fileformat = "unix"
-opt.fileformats = "unix,mac,dos"
-opt.grepprg = "rg --hidden --vimgrep --smart-case --"
+opt.fileformats = "unix,dos"
+opt.grepprg = "rg --hidden --glob=!.git/ --vimgrep --smart-case --"
 opt.infercase = true
 opt.jumpoptions = "stack"
 opt.linebreak = true
-opt.matchtime = 2
 opt.previewheight = 12
 opt.redrawtime = 1500
 opt.report = 0 -- Always report changed lines.
@@ -25,7 +23,6 @@ opt.softtabstop = -1 -- When 'sts' is negative, the value of 'shiftwidth' is use
 opt.swapfile = false
 -- opt.switchbuf = "useopen"
 opt.tabstop = indent -- Number of spaces tabs count for
-opt.textwidth = 80
 opt.ttimeoutlen = 0
 opt.virtualedit = "block"
 opt.wildignorecase = true

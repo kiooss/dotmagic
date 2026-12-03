@@ -69,6 +69,23 @@ return {
     },
   },
 
+  -- markdown: hide editing aids only while rendered (insert mode / <leader>um raw view keeps them).
+  -- tables are padded to the full window width, so the eol listchar overflowed every row into a
+  -- phantom "↪ ↲" screen line.
+  {
+    "MeanderingProgrammer/render-markdown.nvim",
+    opts = {
+      win_options = {
+        list = { default = true, rendered = false },
+        -- "" = fall back to the global ↪; NONE = no showbreak for this window
+        showbreak = { default = "", rendered = "NONE" },
+        -- wrapped list items hang under their text instead of restarting at column 0
+        breakindent = { default = false, rendered = true },
+        breakindentopt = { default = "", rendered = "list:-1" },
+      },
+    },
+  },
+
   {
     "nvim-mini/mini.hipatterns",
     opts = function(_, opts)

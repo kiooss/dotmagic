@@ -149,8 +149,6 @@ brew "xcodegen"
 brew "yazi"
 # Feature-rich command-line audio/video downloader
 brew "yt-dlp"
-# Real-time type-ahead completion for Zsh
-brew "zsh-autocomplete"
 # Intelligent cloud storage platform
 cask "adrive"
 cask "nikitabobko/tap/aerospace"

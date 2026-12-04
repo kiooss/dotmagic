@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-
-ssh $1 rm .clipper.sock; ssh -O exit $1 && ssh $1

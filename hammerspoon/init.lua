@@ -25,16 +25,16 @@ local util = require("util")
 local wm = require("wm")
 local localConfig = require("local_config")
 local ime = require("ime")
-local urlBookmarks = require("url_bookmarks")
+-- local urlBookmarks = require("url_bookmarks")
 -- local weather = require("weather")
 local audioDevice = require("audio_device")
 local clipboard = require("clipboard")
 -- local clock = require("clock")
 -- local vpnWatcher = require("vpn_watcher")
 local cheatsheet = require("cheatsheet")
-local caffeine = require("caffeine")
+-- local caffeine = require("caffeine")
 require("application_watcher")
-local watcher = require("watcher")
+-- local watcher = require("watcher")
 -- local event = require("event")
 local clippy = require("clippy")
 clippy:init():start()
@@ -191,6 +191,9 @@ hs.loadSpoon("SpoonInstall")
 local Install = spoon.SpoonInstall
 
 Install:andUse("ReloadConfiguration", { start = true })
+-- The Spoons below are not vendored in Spoons/: uncommenting one is enough
+-- (minus any `disable = true`), SpoonInstall downloads it from the official repo
+-- on first use, and .gitignore keeps the download out of the repo.
 -- Install:andUse("RoundedCorners", { start = true, config = { radius = 8 } })
 -- Install:andUse("AClock", {
 --   config = { showDuration = 3 },

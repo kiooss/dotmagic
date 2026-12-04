@@ -7,10 +7,6 @@
 [include]
 	path=.secret_gitconfig
 
-[include]
-	path = ~/workspace/delta/themes.gitconfig
-	; path = ~/.local/share/nvim/lazy/tokyonight.nvim/extras/delta/tokyonight_moon.gitconfig
-
 [github]
 	user = kiooss
 
@@ -76,10 +72,6 @@
 
 [diff "nkf"]
 	textconv = nkf
-
-[filter "media"]
-	clean = git-media-clean %f
-	smudge = git-media-smudge %f
 
 [rerere]
 	enabled = true

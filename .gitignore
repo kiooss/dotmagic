@@ -9,6 +9,11 @@ node_modules/
 
 hammerspoon/local_config.lua
 hammerspoon/private.lua
+# SpoonInstall unzips into here (~/.hammerspoon is the repo dir); only the two
+# Spoons that bootstrap the rest are vendored.
+/hammerspoon/Spoons/*
+!/hammerspoon/Spoons/SpoonInstall.spoon/
+!/hammerspoon/Spoons/ReloadConfiguration.spoon/
 
 /dotconfig/kitty/theme.conf
 /dotconfig/zsh/.zcompdump*

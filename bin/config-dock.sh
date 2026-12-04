@@ -1,3 +1,6 @@
+#!/bin/sh
+# Dock preferences. Run once on a new machine; restarts the Dock to apply.
+
 # Enable highlight hover effect for the grid view of a stack (Dock)
 defaults write com.apple.dock mouse-over-hilite-stack -bool true
 
@@ -57,4 +60,4 @@ defaults write com.apple.dock showhidden -bool true
 # Don’t show recent applications in Dock
 defaults write com.apple.dock show-recents -bool false
 
-killadd Dock
+killall Dock

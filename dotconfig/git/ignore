@@ -15,14 +15,6 @@ tags
 
 coverage.txt
 
-tencho.tar.gz
-archive.sh
-jobcom_red.tar.gz
-
-templates_bak
-public/dummy
-fuel/app/classes/lib/redirect.php
-
 .rsync_cache
 
 # Ignore tags created by etags, ctags, gtags (GNU global) and cscope
@@ -43,9 +35,9 @@ cscope.out
 cscope.in.out
 cscope.po.out
 
-# android studio
+# android studio (gradle.properties is not here on purpose: projects usually
+# commit theirs, and secrets belong in ~/.gradle/gradle.properties)
 *.iml
-gradle.properties
 local.properties
 .gradletasknamecache
 

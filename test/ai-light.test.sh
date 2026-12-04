@@ -9,6 +9,15 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 ai_light="$root/bin/ai-light"
 fails=0
 
+# The device address comes from the caller's environment, and an interactive
+# shell may well export one (AI_LIGHT_HOSTS lists every light on the desk).
+# Left in place it would mirror each push to several hosts and throw off every
+# request count below, so the suite pins the single built-in default.
+unset AI_LIGHT_HOSTS AI_LIGHT_HOST
+
+# Per-host bookkeeping file for the default device (see push() in bin/ai-light).
+last_file=.last.192_168_2_24
+
 check() { # check <desc> <expected> <actual>
   if [ "$2" = "$3" ]; then
     printf 'ok   %s\n' "$1"
@@ -62,7 +71,8 @@ fresh() { # start a test with an empty state dir and a clean request log
   unset CURL_SLOW
 }
 
-winner() { "$ai_light" status | sed -n 's/^winner: //p'; }
+# The winning state alone; the labels that ride along are checked separately.
+winner() { "$ai_light" status | sed -n 's/^winner: //p' | cut -d' ' -f1; }
 
 requests() { wc -l <"$CURL_LOG" | tr -d ' '; }
 
@@ -103,7 +113,7 @@ check 'invalid state writes nothing' 'gone' \
 
 fresh
 "$ai_light" set working --source a
-check 'status lists the source' 'source a working normal 60' \
+check 'status lists the source' 'source a working normal 60 - - -' \
   "$("$ai_light" status | grep '^source ')"
 
 # --- arbitration ---------------------------------------------------------
@@ -184,6 +194,35 @@ check 'a failed push exits 0 anyway' '0' "$?"
 "$ai_light" set working --source a
 check 'a failed push is retried on the next call' '2' "$(requests)"
 
+# --- labels --------------------------------------------------------------
+
+fresh
+"$ai_light" set working --source a --project .dotfiles --tool Bash \
+  --detail 'git status && ls'
+check 'labels ride along in the query string' \
+  'http://192.168.2.24/state?value=working&project=.dotfiles&tool=Bash&detail=git+status+%26%26+ls' \
+  "$(cat "$CURL_LOG")"
+check 'status shows the winning labels' 'winner: working .dotfiles Bash git status && ls' \
+  "$("$ai_light" status | grep '^winner: ')"
+
+fresh
+"$ai_light" set working --source a --detail "$(printf 'grep \344\270\255\346\226\207')"
+check 'non-ASCII bytes are dropped from detail' 'working 60 normal - - grep ' \
+  "$(cut -d' ' -f1-3,5- "$AI_LIGHT_DIR/a")"
+
+fresh
+"$ai_light" set working --source a --detail one
+"$ai_light" set working --source a --detail two
+check 'a label-only change is still pushed' '2' "$(requests)"
+
+# --- multiple hosts ------------------------------------------------------
+
+fresh
+AI_LIGHT_HOSTS='10.0.0.1, 10.0.0.2' "$ai_light" set ready --source a
+check 'AI_LIGHT_HOSTS mirrors the winner to every host' \
+  'http://10.0.0.1/state?value=ready http://10.0.0.2/state?value=ready' \
+  "$(tr '\n' ' ' <"$CURL_LOG" | sed 's/ $//')"
+
 # --- ttl validation ------------------------------------------------------
 
 fresh
@@ -207,7 +246,7 @@ check 'a negative ttl is a usage error' '2' "$?"
 fresh
 CURL_SHOULD_FAIL=1 "$ai_light" set working --source a
 check 'a rejected update is not recorded in .last' 'absent' \
-  "$([ -s "$AI_LIGHT_DIR/.last" ] && echo present || echo absent)"
+  "$([ -s "$AI_LIGHT_DIR/$last_file" ] && echo present || echo absent)"
 
 # --- concurrency ---------------------------------------------------------
 
@@ -232,7 +271,7 @@ unset CURL_SLOW
 check 'the lock serialises pushes (never two in flight)' '1' \
   "$(sort -rn "$CURL_PEAK" | head -1)"
 check 'concurrent pushes leave .last a real state' 'error' \
-  "$(cat "$AI_LIGHT_DIR/.last" 2>/dev/null)"
+  "$(cut -d' ' -f1 "$AI_LIGHT_DIR/$last_file" 2>/dev/null)"
 check 'concurrent pushes agree with the arbiter' 'error' "$(winner)"
 
 # --- summary -------------------------------------------------------------

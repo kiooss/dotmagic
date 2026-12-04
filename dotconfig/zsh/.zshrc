@@ -481,10 +481,13 @@ cc-pro() { claude "$@"; }
 # instant prompt). Source: ipinfo.io. Manual refresh: `ipgeo`.
 _ipinfo_cache="${XDG_CACHE_HOME:-$HOME/.cache}/ipinfo.json"
 
+# Temp file is per-shell: several panes opening at once would otherwise share
+# one .tmp and could move each other's half-written download into place.
 _ipinfo_refresh() {
-  curl -fsS --max-time 5 "https://ipinfo.io/json" -o "$_ipinfo_cache.tmp" \
-    && mv "$_ipinfo_cache.tmp" "$_ipinfo_cache" \
-    || rm -f "$_ipinfo_cache.tmp"
+  local tmp="$_ipinfo_cache.$$.tmp"
+  curl -fsS --max-time 5 "https://ipinfo.io/json" -o "$tmp" \
+    && mv "$tmp" "$_ipinfo_cache" \
+    || rm -f "$tmp"
 }
 
 _ipinfo_show() {
@@ -496,9 +499,15 @@ _ipinfo_show() {
 ipgeo() { _ipinfo_refresh && _ipinfo_show; }
 
 # Show cached value now, refresh for next time (only in interactive shells).
+# Refresh only once the cache is 10+ minutes old: every new tmux pane is a new
+# interactive shell, and each used to cost a request to ipinfo.io. After a
+# network/VPN switch, `ipgeo` refreshes immediately.
 if [[ -o interactive ]]; then
   _ipinfo_show
-  ( _ipinfo_refresh & ) >/dev/null 2>&1
+  () {
+    local -a fresh=( $_ipinfo_cache(N.mm-10) )
+    (( $#fresh )) || ( _ipinfo_refresh & ) >/dev/null 2>&1
+  }
 fi
 # }}}
 

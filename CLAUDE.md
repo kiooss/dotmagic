@@ -8,7 +8,7 @@ Personal dotfiles ("DOTMAGIC", `kiooss/dotmagic`) for macOS. Editor is Neovim, s
 
 ## Top-level layout (only the non-obvious bits)
 
-- Setup is manual (no bootstrap script): clone, `brew bundle --file=Brewfile`, then `bin/dotlink sync`. Update with `git pull --rebase --autostash` (the `upgrade_dotfiles` zsh function wraps this).
+- Setup is manual (no bootstrap script): clone, `brew bundle --file=Brewfile`, then `bin/dotlink sync`. Update with `git pull --rebase --autostash`.
 - `bin/dotlink` — the symlink engine (subcommands: sync / add / unlink). It scans two roots and links into `$HOME`:
   - `link/*.symlink` → `~/.<basename-without-symlink>` (e.g. `link/zshenv.symlink` → `~/.zshenv`)
   - `dotconfig/<name>/` → `~/.config/<name>/` (every XDG config, macOS-only ones included; there is no separate mac root)

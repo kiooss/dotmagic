@@ -39,9 +39,8 @@ cd ~/.dotfiles
 git pull --rebase --autostash origin master
 ```
 
-The `upgrade_dotfiles` zsh function (from `dotconfig/zsh/lib/functions.zsh`)
-runs this for you. Third-party zsh plugins, the powerlevel10k theme and
-`git-when-merged` are Homebrew formulae, so `brew upgrade` updates them.
+Third-party zsh plugins, the powerlevel10k theme and `git-when-merged` are
+Homebrew formulae, so `brew upgrade` updates them.
 
 ## Linking
 

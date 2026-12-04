@@ -15,14 +15,13 @@ config-file = ?auto/theme.ghostty
 # were enabled in kitty. Ghostty pulls bold/italic faces from the family
 # automatically, so only the base family is named.
 # font-family = Monaspace Neon Var
-# font-size = 12
 # font-family = "JetBrains Mono"
 # font-family = "Monaspace Argon Var"
 # font-family = "PlemolJP"
 # OpenMono Nerd (github.com/anomalyco/openmono, no brew cask; ttf copied to
 # ~/Library/Fonts) has no CJK, so UDEV Gothic NF stays next as the Japanese
 # fallback. To revert, delete the OpenMono line.
-# font-family = "OpenMono Nerd"
+font-family = "OpenMono Nerd"
 font-family = "UDEV Gothic NF"
 # Explicit fallback chain for the glyphs UDEV Gothic lacks (Claude Code's
 # spinner ✢✳✻✽ → Menlo, ⏺⏵⏸⏱⧉ → STIX Two Math). Pinning the order keeps
@@ -32,7 +31,8 @@ font-family = "UDEV Gothic NF"
 font-family = "Menlo"
 font-family = "STIX Two Math"
 # font-family = "Moralerspace Neon"
-font-size = 14
+
+font-size = 13
 
 # calt = contextual alternates (texture healing), liga = ligatures,
 # ss01-ss09 = Monaspace stylistic sets.

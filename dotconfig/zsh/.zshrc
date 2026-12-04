@@ -507,16 +507,45 @@ fi
 # #(...), so instead each pane sets its own title here and tmux forwards it
 # (as #T). DISABLE_AUTO_TITLE (set in the omz config section above) keeps
 # oh-my-zsh's command-name auto-title from fighting us.
+
+# Current branch into $REPLY (empty when not on a branch), read from .git/HEAD
+# in-process: this runs on every prompt, and forking `git symbolic-ref` costs
+# ~12ms through the /usr/bin/git xcrun shim. Sets REPLY rather than printing so
+# the caller needs no $(...) subshell either.
+_geek_branch() {
+  REPLY=
+  local dir=$PWD gitdir head
+  while :; do
+    if [[ -d $dir/.git ]]; then
+      gitdir=$dir/.git
+      break
+    elif [[ -f $dir/.git ]]; then  # worktree or submodule: "gitdir: <path>"
+      IFS= read -r gitdir <"$dir/.git"
+      gitdir=${gitdir#gitdir: }
+      [[ $gitdir == /* ]] || gitdir=$dir/$gitdir
+      break
+    fi
+    [[ -n $dir ]] || return 1  # just checked /.git: not in a repo
+    dir=${dir%/*}
+  done
+  [[ -r $gitdir/HEAD ]] || return 1
+  IFS= read -r head <"$gitdir/HEAD"
+  # Detached HEAD yields no branch, same as `git symbolic-ref -q`.
+  [[ $head == 'ref: refs/heads/'* ]] && REPLY=${head#ref: refs/heads/}
+}
+
 _geek_title() {
-  local dir="${PWD/#$HOME/~}"
-  local branch
-  branch=$(git symbolic-ref --short -q HEAD 2>/dev/null)
-  local title="$dir"
-  [[ -n "$branch" ]] && title+="  🌿 $branch"
+  local title="${PWD/#$HOME/~}"
+  _geek_branch && [[ -n $REPLY ]] && title+="  🌿 $REPLY"
+  # Never `print -P` this: oh-my-zsh turns on prompt_subst, so a branch or
+  # directory named `$(cmd)` — both legal — would run cmd on every prompt.
+  # Control characters are dropped so a name can't end the OSC early and
+  # smuggle its own escape sequences to the terminal.
+  title=${title//[[:cntrl:]]/}
   # OSC 2 sets the title. Inside tmux this becomes the pane title (#T), which
   # set-titles-string forwards to the outer terminal; outside tmux it sets the
   # window title directly.
-  print -Pn "\e]2;${title}\a"
+  print -rn -- $'\e]2;'"$title"$'\a'
 }
 precmd_functions+=(_geek_title)
 # }}}

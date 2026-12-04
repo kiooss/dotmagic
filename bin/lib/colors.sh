@@ -1,4 +1,6 @@
 #!/bin/bash
+# Sourced for its variables, so most look unused to shellcheck.
+# shellcheck disable=SC2034
 
 if which tput >/dev/null 2>&1; then
   ncolors=$(tput colors)

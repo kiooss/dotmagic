@@ -87,8 +87,10 @@ checked_out=$(git worktree list --porcelain \
   | sed -n 's#^branch refs/heads/##p')
 
 # Is $1 checked out in some worktree? (exact line match against the list)
+# A here-string, not `printf | grep -q`: under pipefail, grep -q exiting on the
+# first match can SIGPIPE the printf, failing the pipeline on a hit.
 is_checked_out() {
-  printf '%s\n' "$checked_out" | grep -qxF "$1"
+  grep -qxF -- "$1" <<<"$checked_out"
 }
 
 rc=0

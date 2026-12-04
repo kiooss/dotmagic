@@ -127,8 +127,9 @@
 	lola = log --graph --decorate --pretty=oneline --abbrev-commit --all
 	lm = log --pretty=format:'%s%n   by %C(yellow)%an%Creset (%ad)%n %n%b' --date=local
 	cc = clean -fdi
-	# `git whatchanged` is being removed (2.51+ refuses without --i-still-use-this); this is its documented equivalent.
-	wc = log --raw --no-merges
+	# `git whatchanged` is being removed (2.51+ refuses without --i-still-use-this).
+	# --full-history keeps its path-limited output: whatchanged never simplified history.
+	wc = log --raw --no-merges --full-history
 	logd = log --all --full-history
 	noffmerge = merge --no-ff --log --verbose
 	# Show files ignored by git:
@@ -195,7 +196,9 @@
 	# misc aliases
 	# not `prune`: an alias named after a builtin never runs (git prune would win).
 	fp = fetch --prune
-	stash-all = stash push --include-untracked
+	# `stash push` takes pathspecs, not a message (unlike the old `stash save`),
+	# so an optional message is passed through -m.
+	stash-all = "!f() { git stash push --include-untracked ${1:+-m \"$*\"}; }; f"
 	preset = !git diff -p -R | grep -E '^(diff|(old|new) mode)' | git apply
 	utccommit = !git commit --date="$(date -u +%Y-%m-%dT%H:%M:%S%z)"
 	shcommit = !git commit --date="$(TZ=Asia/Shanghai date +%Y-%m-%dT%H:%M:%S%z)"

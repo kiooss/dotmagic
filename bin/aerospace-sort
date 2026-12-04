@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # aerospace-sort — move every open window to its designated workspace.
 #
-# Bound to F8 in config.mac/aerospace/aerospace.toml. This is the single
+# Bound to F8 in dotconfig/aerospace/aerospace.toml. This is the single
 # source of truth for the app -> workspace mapping; on-window-detected rules
 # in the toml mirror a subset of it for auto-placing freshly opened windows.
 #

@@ -7,13 +7,13 @@ node_modules/
 # is regenerated each run. Brewfile is the source of truth, so don't track it.
 /Brewfile.lock.json
 
-hammerspoon/local_config.lua
-hammerspoon/private.lua
-# SpoonInstall unzips into here (~/.hammerspoon is the repo dir); only the two
+/dotconfig/hammerspoon/local_config.lua
+/dotconfig/hammerspoon/private.lua
+# SpoonInstall unzips into here (hs.configdir is this dir); only the two
 # Spoons that bootstrap the rest are vendored.
-/hammerspoon/Spoons/*
-!/hammerspoon/Spoons/SpoonInstall.spoon/
-!/hammerspoon/Spoons/ReloadConfiguration.spoon/
+/dotconfig/hammerspoon/Spoons/*
+!/dotconfig/hammerspoon/Spoons/SpoonInstall.spoon/
+!/dotconfig/hammerspoon/Spoons/ReloadConfiguration.spoon/
 
 /dotconfig/kitty/theme.conf
 /dotconfig/zsh/.zcompdump*
@@ -26,5 +26,5 @@ hammerspoon/private.lua
 /dotconfig/tmux/plugins
 /dotconfig/pgcli/history
 /dotconfig/pgcli/log
-/config.mac/karabiner/automatic_backups
-/config.mac/karabiner/.env
+/dotconfig/karabiner/automatic_backups
+/dotconfig/karabiner/.env

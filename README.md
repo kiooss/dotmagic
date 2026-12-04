@@ -25,6 +25,8 @@ cd ~/.dotfiles
 brew bundle --file=Brewfile   # macOS packages, incl. zsh plugins + powerlevel10k
 chmod go-w "$(brew --prefix)/share"  # else compinit rejects zsh-completions as insecure
 bin/dotlink sync              # symlink configs into $HOME and ~/.config
+# Hammerspoon reads ~/.config/hammerspoon instead of ~/.hammerspoon (restart it after)
+defaults write org.hammerspoon.Hammerspoon MJConfigFile "~/.config/hammerspoon/init.lua"
 ```
 
 Language toolchains (rbenv, pyenv, oh-my-zsh) are not auto-installed — install
@@ -46,7 +48,7 @@ runs this for you. Third-party zsh plugins, the powerlevel10k theme and
 `bin/dotlink` is the symlink engine:
 
 - `dotlink sync [--force]` — link all configs into `$HOME` and `~/.config`
-- `dotlink add <tool> [--mac]` — adopt an existing `~/.config/<tool>/` into the repo
+- `dotlink add <tool>` — adopt an existing `~/.config/<tool>/` into `dotconfig/`
 - `dotlink unlink <tool>` — move it back out
 
 ## License

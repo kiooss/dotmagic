@@ -8,9 +8,9 @@ usage() {
 dotlink — dotfiles link manager
 
 Usage:
-  dotlink sync [--force]      Link all dotfiles into $HOME and ~/.config
-  dotlink add <tool> [--mac]  Adopt ~/.config/<tool>/ into dotfiles (default: dotconfig/, --mac: config.mac/)
-  dotlink unlink <tool>       Remove <tool> from dotfiles, moving it back to ~/.config/<tool>/
+  dotlink sync [--force]  Link all dotfiles into $HOME and ~/.config
+  dotlink add <tool>      Adopt ~/.config/<tool>/ into dotconfig/
+  dotlink unlink <tool>   Remove <tool> from dotfiles, moving it back to ~/.config/<tool>/
 EOF
 }
 
@@ -59,24 +59,14 @@ cmd_sync() {
     link_config "$config" "$link_name"
   done
 
-  if [ "$(uname -s)" = "Darwin" ]; then
-    printf "\n👉 Linking mac specific config into ~/.config directory.\n"
-    find -H "$DOTFILES/config.mac" -maxdepth 1 -mindepth 1 -type d -print0 | while read -r -d $'\0' config; do
-      link_name="$HOME/.config/$(basename "$config")"
-      link_config "$config" "$link_name"
-    done
-  fi
-
   printf "\n✨ done.\n"
 }
 cmd_add() {
   tool=""
-  subdir="dotconfig"
   for arg in "$@"; do
     case "$arg" in
-      --mac) subdir="config.mac" ;;
-      -*)    echo "⚠️  unknown flag: $arg"; usage; exit 1 ;;
-      *)     tool="$arg" ;;
+      -*) echo "⚠️  unknown flag: $arg"; usage; exit 1 ;;
+      *)  tool="$arg" ;;
     esac
   done
 
@@ -85,12 +75,12 @@ cmd_add() {
   fi
 
   src="$HOME/.config/$tool"
-  dest="$DOTFILES/$subdir/$tool"
+  dest="$DOTFILES/dotconfig/$tool"
 
   # Already managed by dotfiles → idempotent skip.
   # -ef is true only when both paths exist and share an inode, so a
-  # symlink src pointing into either root matches without extra guards.
-  if [ "$src" -ef "$DOTFILES/dotconfig/$tool" ] || [ "$src" -ef "$DOTFILES/config.mac/$tool" ]; then
+  # symlink src pointing into dotconfig/ matches without extra guards.
+  if [ "$src" -ef "$dest" ]; then
     echo "🔗 ~/.config/$tool is already managed by dotfiles, skip."
     return 0
   fi
@@ -113,12 +103,12 @@ cmd_add() {
     echo "❗️$dest already exists in dotfiles, backing up local ~/.config/$tool."
     mv "$src" "$BACKUP_DIR/" || { echo "❌ backup move failed, ~/.config/$tool left in place."; exit 1; }
   else
-    echo "📦 Moving ~/.config/$tool into $subdir/$tool."
+    echo "📦 Moving ~/.config/$tool into dotconfig/$tool."
     mv "$src" "$dest" || { echo "❌ move failed, ~/.config/$tool left in place."; exit 1; }
   fi
 
   ln -sf "$dest" "$src"
-  echo "✅ Adopted ~/.config/$tool → $subdir/$tool."
+  echo "✅ Adopted ~/.config/$tool → dotconfig/$tool."
 }
 cmd_unlink() {
   tool="$1"
@@ -128,13 +118,9 @@ cmd_unlink() {
 
   src="$HOME/.config/$tool"
 
-  # Find the real directory inside dotfiles.
-  if [ -d "$DOTFILES/dotconfig/$tool" ]; then
-    real="$DOTFILES/dotconfig/$tool"
-  elif [ -d "$DOTFILES/config.mac/$tool" ]; then
-    real="$DOTFILES/config.mac/$tool"
-  else
-    echo "❌ $tool is not managed by dotfiles (no dotconfig/$tool or config.mac/$tool)."; exit 1
+  real="$DOTFILES/dotconfig/$tool"
+  if [ ! -d "$real" ]; then
+    echo "❌ $tool is not managed by dotfiles (no dotconfig/$tool)."; exit 1
   fi
 
   # Remove the symlink if present.

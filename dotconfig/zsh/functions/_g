@@ -1,2 +1,7 @@
 #compdef g
-compdef g=git
+# Complete g exactly like git. A bare `compdef g=git` here only rebound g, so
+# the first Tab in a new shell completed nothing. _git needs service=git (any
+# other value makes it call _$service, i.e. this function again), and the git
+# context keeps ':completion:*:*:git:*' styles applying.
+local service=git curcontext="${curcontext%:*:*}:git:"
+_git "$@"

@@ -260,7 +260,7 @@ fi
 export FZF_DEFAULT_COMMAND='fd --type f'
 export FZF_DEFAULT_OPTS="--height 100% --reverse --border --history=$HOME/.fzf_history"
 export FZF_CTRL_R_OPTS="--preview-window up:3 --preview 'echo {}'"
-export FZF_CTRL_T_OPTS="--preview '[[ \$(file --mime {}) =~ binary ]] && echo {} is a binary file || (highlight -O ansi -l {} || coderay {} || rougify {} || cat {}) 2> /dev/null | head -500'"
+export FZF_CTRL_T_OPTS="--preview '[[ \$(file --mime {}) =~ binary ]] && echo {} is a binary file || (bat --color=always --style=numbers --decorations=always --line-range=:500 {} || batcat --color=always --style=numbers --decorations=always --line-range=:500 {} || cat {}) 2> /dev/null | head -500'"
 (( $+commands[fzf] )) && source <(fzf --zsh)
 
 _fzf_complete_ssh() {
@@ -481,10 +481,17 @@ cc-pro() { claude "$@"; }
 # instant prompt). Source: ipinfo.io. Manual refresh: `ipgeo`.
 _ipinfo_cache="${XDG_CACHE_HOME:-$HOME/.cache}/ipinfo.json"
 
+# The temp file is per-process, so concurrent refreshes can't move each other's
+# half-written download into place. $sysparams[pid] rather than $$: in zsh, $$
+# stays the parent's pid inside ( ... ), so the background refresh and a manual
+# `ipgeo` in the same shell would share a name. Returns non-zero on failure so
+# `ipgeo` doesn't present the old cache as fresh.
+zmodload zsh/system 2>/dev/null
 _ipinfo_refresh() {
-  curl -fsS --max-time 5 "https://ipinfo.io/json" -o "$_ipinfo_cache.tmp" \
-    && mv "$_ipinfo_cache.tmp" "$_ipinfo_cache" \
-    || rm -f "$_ipinfo_cache.tmp"
+  local tmp="$_ipinfo_cache.${sysparams[pid]:-$$}.tmp"
+  rm -f $_ipinfo_cache.*.tmp(N.mm+10)  # left behind by refreshes killed mid-download
+  { curl -fsS --max-time 5 "https://ipinfo.io/json" -o "$tmp" &&
+      mv "$tmp" "$_ipinfo_cache"; } || { rm -f "$tmp"; return 1; }
 }
 
 _ipinfo_show() {
@@ -496,9 +503,20 @@ _ipinfo_show() {
 ipgeo() { _ipinfo_refresh && _ipinfo_show; }
 
 # Show cached value now, refresh for next time (only in interactive shells).
+# At most one background refresh per 10 minutes: every new tmux pane is a new
+# interactive shell, and each used to cost a request to ipinfo.io. The stamp is
+# claimed *before* the refresh starts, so a burst of panes (a restored session)
+# makes one request, not one each. After a network/VPN switch, `ipgeo`
+# refreshes immediately.
 if [[ -o interactive ]]; then
   _ipinfo_show
-  ( _ipinfo_refresh & ) >/dev/null 2>&1
+  () {
+    local stamp="$_ipinfo_cache.stamp"
+    local -a fresh=( $stamp(N.mm-10) )
+    (( $#fresh )) && return
+    : >| "$stamp"
+    ( _ipinfo_refresh & ) >/dev/null 2>&1
+  }
 fi
 # }}}
 
@@ -507,16 +525,60 @@ fi
 # #(...), so instead each pane sets its own title here and tmux forwards it
 # (as #T). DISABLE_AUTO_TITLE (set in the omz config section above) keeps
 # oh-my-zsh's command-name auto-title from fighting us.
+
+# The slow path, for what reading .git/HEAD can't see: an exported GIT_DIR, and
+# reftable repos (their .git/HEAD is a fixed `refs/heads/.invalid` stub).
+_geek_branch_git() {
+  REPLY=$(command git symbolic-ref --short -q HEAD 2>/dev/null)
+}
+
+# Current branch into $REPLY (empty when not on a branch), read from .git/HEAD
+# in-process: this runs on every prompt, and forking `git symbolic-ref` costs
+# ~12ms through the /usr/bin/git xcrun shim. Sets REPLY rather than printing so
+# the caller needs no $(...) subshell either.
+_geek_branch() {
+  REPLY=
+  [[ -n $GIT_DIR ]] && { _geek_branch_git; return }
+  # The physical path, as git uses (:A resolves in-process): through a symlink
+  # — the whole dotlink farm, e.g. ~/.config/nvim — the logical $PWD never
+  # passes the real repo's .git.
+  local dir=${PWD:A} gitdir head
+  while :; do
+    if [[ -d $dir/.git ]]; then
+      gitdir=$dir/.git
+      break
+    elif [[ -f $dir/.git ]]; then  # worktree or submodule: "gitdir: <path>"
+      IFS= read -r gitdir <"$dir/.git"
+      gitdir=${gitdir#gitdir: }
+      [[ $gitdir == /* ]] || gitdir=$dir/$gitdir
+      break
+    fi
+    [[ -n $dir ]] || return 1  # just checked /.git: not in a repo
+    dir=${dir%/*}
+  done
+  [[ -d $gitdir/reftable ]] && { _geek_branch_git; return }
+  [[ -r $gitdir/HEAD ]] || return 1
+  IFS= read -r head <"$gitdir/HEAD"
+  # Detached HEAD yields no branch, same as `git symbolic-ref -q`.
+  [[ $head == 'ref: refs/heads/'* ]] && REPLY=${head#ref: refs/heads/}
+}
+
 _geek_title() {
-  local dir="${PWD/#$HOME/~}"
-  local branch
-  branch=$(git symbolic-ref --short -q HEAD 2>/dev/null)
-  local title="$dir"
-  [[ -n "$branch" ]] && title+="  🌿 $branch"
+  # local: this runs from precmd, and must not clobber a REPLY the user set
+  # with `read` or `select` at the previous prompt.
+  local REPLY title=$PWD
+  # Only a whole leading $HOME component becomes ~ (not /Users/yang2 -> ~2).
+  [[ $PWD == $HOME || $PWD == $HOME/* ]] && title="~${PWD#$HOME}"
+  _geek_branch && [[ -n $REPLY ]] && title+="  🌿 $REPLY"
+  # Never `print -P` this: oh-my-zsh turns on prompt_subst, so a branch or
+  # directory named `$(cmd)` — both legal — would run cmd on every prompt.
+  # Control characters are dropped so a name can't end the OSC early and
+  # smuggle its own escape sequences to the terminal.
+  title=${title//[[:cntrl:]]/}
   # OSC 2 sets the title. Inside tmux this becomes the pane title (#T), which
   # set-titles-string forwards to the outer terminal; outside tmux it sets the
   # window title directly.
-  print -Pn "\e]2;${title}\a"
+  print -rn -- $'\e]2;'"$title"$'\a'
 }
 precmd_functions+=(_geek_title)
 # }}}

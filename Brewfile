@@ -1,8 +1,3 @@
-tap "anomalyco/tap"
-tap "asmvik/formulae", "https://github.com/asmvik/homebrew-formulae.git"
-tap "felixkratz/formulae", "https://github.com/FelixKratz/homebrew-formulae"
-tap "homebrew/bundle"
-tap "homebrew/services"
 tap "nikitabobko/tap"
 tap "tabularisdb/tabularis", "https://github.com/TabularisDB/homebrew-tabularis", trusted: true
 # Terminal monitor for AI coding agent sessions
@@ -53,8 +48,6 @@ brew "gcalcli"
 brew "gcc"
 # Open-source, cross-platform JavaScript runtime environment
 brew "node"
-# Interact with Google Gemini AI models from the command-line
-brew "gemini-cli"
 # GitHub command-line tool
 brew "gh"
 # Enable transparent encryption/decryption of files in a git repo
@@ -91,16 +84,12 @@ brew "mole"
 brew "mycli"
 # Cryptography and SSL/TLS Toolkit
 brew "openssl@3"
-# Open source relational database management system
-brew "mysql@8.0"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # Network Kanji code conversion Filter (NKF)
 brew "nkf"
 # Create, run, and share large language models (LLMs)
 brew "ollama"
-# Development kit for the Java programming language
-brew "openjdk@11"
 # Swiss-army knife of markup format conversion
 brew "pandoc"
 # Password manager
@@ -220,8 +209,6 @@ cask "ngrok"
 cask "obsidian"
 # Toolbox companion for QMK Firmware
 cask "qmk-toolbox"
-# Instant messaging tool
-cask "qq"
 # Imaging utility to install operating systems to a microSD card
 cask "raspberry-pi-imager"
 # Move and resize windows using keyboard shortcuts or snap areas

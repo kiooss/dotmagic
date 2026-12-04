@@ -517,13 +517,23 @@ fi
 # (as #T). DISABLE_AUTO_TITLE (set in the omz config section above) keeps
 # oh-my-zsh's command-name auto-title from fighting us.
 
+# The slow path, for what reading .git/HEAD can't see: an exported GIT_DIR, and
+# reftable repos (their .git/HEAD is a fixed `refs/heads/.invalid` stub).
+_geek_branch_git() {
+  REPLY=$(command git symbolic-ref --short -q HEAD 2>/dev/null)
+}
+
 # Current branch into $REPLY (empty when not on a branch), read from .git/HEAD
 # in-process: this runs on every prompt, and forking `git symbolic-ref` costs
 # ~12ms through the /usr/bin/git xcrun shim. Sets REPLY rather than printing so
 # the caller needs no $(...) subshell either.
 _geek_branch() {
   REPLY=
-  local dir=$PWD gitdir head
+  [[ -n $GIT_DIR ]] && { _geek_branch_git; return }
+  # The physical path, as git uses (:A resolves in-process): through a symlink
+  # — the whole dotlink farm, e.g. ~/.config/nvim — the logical $PWD never
+  # passes the real repo's .git.
+  local dir=${PWD:A} gitdir head
   while :; do
     if [[ -d $dir/.git ]]; then
       gitdir=$dir/.git
@@ -537,6 +547,7 @@ _geek_branch() {
     [[ -n $dir ]] || return 1  # just checked /.git: not in a repo
     dir=${dir%/*}
   done
+  [[ -d $gitdir/reftable ]] && { _geek_branch_git; return }
   [[ -r $gitdir/HEAD ]] || return 1
   IFS= read -r head <"$gitdir/HEAD"
   # Detached HEAD yields no branch, same as `git symbolic-ref -q`.
@@ -544,7 +555,11 @@ _geek_branch() {
 }
 
 _geek_title() {
-  local title="${PWD/#$HOME/~}"
+  # local: this runs from precmd, and must not clobber a REPLY the user set
+  # with `read` or `select` at the previous prompt.
+  local REPLY title=$PWD
+  # Only a whole leading $HOME component becomes ~ (not /Users/yang2 -> ~2).
+  [[ $PWD == $HOME || $PWD == $HOME/* ]] && title="~${PWD#$HOME}"
   _geek_branch && [[ -n $REPLY ]] && title+="  🌿 $REPLY"
   # Never `print -P` this: oh-my-zsh turns on prompt_subst, so a branch or
   # directory named `$(cmd)` — both legal — would run cmd on every prompt.

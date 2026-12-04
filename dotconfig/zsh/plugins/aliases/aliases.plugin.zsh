@@ -68,7 +68,6 @@ alias all_zle_user_widgets="zle -lL"
 alias all_zstyle="zstyle -L"
 alias all_zmodload="zmodload -L"
 
-alias fix-time="sudo systemctl restart ntp.service && ntpq -p"
 
 alias debug-nvim="NVIM_PYTHON_LOG_FILE=/tmp/log && NVIM_PYTHON_LOG_LEVEL=DEBUG nvim"
 

@@ -114,12 +114,6 @@ COMPLETION_WAITING_DOTS="true"
 # much faster.
 # DISABLE_UNTRACKED_FILES_DIRTY="true"
 
-if [[ -n $SSHIDFILE ]]; then
-  # zstyle :omz:plugins:ssh-agent agent-forwarding on
-  zstyle :omz:plugins:ssh-agent identities $SSHIDFILE
-  # zstyle :omz:plugins:ssh-agent lifetime 4h
-fi
-
 # }}}
 
 # plugins config {{{

@@ -12,7 +12,7 @@ function M.get_loc()
   end
   info = info or me
   local source = info.source:sub(2)
-  source = vim.loop.fs_realpath(source) or source
+  source = vim.uv.fs_realpath(source) or source
   return source .. ":" .. info.linedefined
 end
 
@@ -44,11 +44,11 @@ end
 
 function M.get_value(...)
   local value = { ... }
-  return vim.tbl_islist(value) and vim.tbl_count(value) <= 1 and value[1] or value
+  return vim.islist(value) and vim.tbl_count(value) <= 1 and value[1] or value
 end
 
 function M.switch(config)
-  config = vim.loop.fs_realpath(config)
+  config = vim.uv.fs_realpath(config)
   local config_name = vim.fn.fnamemodify(config, ":p:~"):gsub("[\\/]", "."):gsub("^~%.", ""):gsub("%.$", "")
   local root = vim.fn.fnamemodify("~/.nvim/" .. config_name, ":p"):gsub("/$", "")
   vim.fn.mkdir(root, "p")
@@ -66,8 +66,8 @@ function M.switch(config)
     new[xdg] = path
     if name == "config" then
       path = path .. "/nvim"
-      pcall(vim.loop.fs_unlink, path)
-      vim.loop.fs_symlink(config, path, { dir = true })
+      pcall(vim.uv.fs_unlink, path)
+      vim.uv.fs_symlink(config, path, { dir = true })
     end
   end
 

@@ -191,8 +191,9 @@ hs.loadSpoon("SpoonInstall")
 local Install = spoon.SpoonInstall
 
 Install:andUse("ReloadConfiguration", { start = true })
--- The Spoons below are not vendored in Spoons/: uncommenting one is enough,
--- SpoonInstall downloads it from the official repo on first use.
+-- The Spoons below are not vendored in Spoons/: uncommenting one is enough
+-- (minus any `disable = true`), SpoonInstall downloads it from the official repo
+-- on first use, and .gitignore keeps the download out of the repo.
 -- Install:andUse("RoundedCorners", { start = true, config = { radius = 8 } })
 -- Install:andUse("AClock", {
 --   config = { showDuration = 3 },

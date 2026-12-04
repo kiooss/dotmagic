@@ -10,8 +10,9 @@ bindkey ^Y accept-search
 bindkey -M emacs '^P' history-substring-search-up
 bindkey -M emacs '^N' history-substring-search-down
 
-# zsh-autosuggestions: accept the whole suggestion
-bindkey '^j' autosuggest-accept
+# zsh-autosuggestions: accept the whole suggestion. Only when the plugin loaded;
+# otherwise ^J would point at a missing widget instead of accept-line.
+(( $+widgets[autosuggest-accept] )) && bindkey '^j' autosuggest-accept
 
 # make terminal command navigation sane again
 # bindkey '^[^[[D' backward-word

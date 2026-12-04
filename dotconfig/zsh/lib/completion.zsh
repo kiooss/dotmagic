@@ -1,5 +1,7 @@
-# Completion styles. oh-my-zsh's own lib/completion.zsh sets the base ones
-# first; anything here with the same context overrides it.
+# Completion styles, loaded after oh-my-zsh's lib/completion.zsh. zstyle picks
+# the most specific matching pattern, not the last one set, so a line here only
+# replaces an oh-my-zsh style when the pattern string is identical. Example:
+# its ':completion:*:*:*:*:*' menu select beats ':completion:*' menu below.
 
 zstyle ':completion:*' verbose yes
 
@@ -14,8 +16,7 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*:*:default' force-list always
 zstyle ':completion:*' select-prompt '%SSelect:  lines: %L  matches: %M  [%p]'
 
-# Paths: expand each component as far as possible, and treat a//b as a/b.
-zstyle ':completion:*' expand 'yes'
+# Paths: treat a//b as a/b.
 zstyle ':completion:*' squeeze-slashes 'yes'
 
 zstyle ':completion:*:options' list-colors '=^(-- *)=34'

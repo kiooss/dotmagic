@@ -127,7 +127,8 @@
 	lola = log --graph --decorate --pretty=oneline --abbrev-commit --all
 	lm = log --pretty=format:'%s%n   by %C(yellow)%an%Creset (%ad)%n %n%b' --date=local
 	cc = clean -fdi
-	wc = whatchanged
+	# `git whatchanged` is being removed (2.51+ refuses without --i-still-use-this); this is its documented equivalent.
+	wc = log --raw --no-merges
 	logd = log --all --full-history
 	noffmerge = merge --no-ff --log --verbose
 	# Show files ignored by git:
@@ -192,10 +193,11 @@
 	# quick and easy branch tracking
 	track = "!f() { git branch -u $(git branch -r --format '%(refname:short)' | git fzf $1); }; f"
 	# misc aliases
-	prune = fetch --prune
-	stash-all = stash save --include-untracked
+	# not `prune`: an alias named after a builtin never runs (git prune would win).
+	fp = fetch --prune
+	stash-all = stash push --include-untracked
 	preset = !git diff -p -R | grep -E '^(diff|(old|new) mode)' | git apply
-	utccommit = !git commit --date="$(date --utc +%Y-%m-%dT%H:%M:%S%z)"
+	utccommit = !git commit --date="$(date -u +%Y-%m-%dT%H:%M:%S%z)"
 	shcommit = !git commit --date="$(TZ=Asia/Shanghai date +%Y-%m-%dT%H:%M:%S%z)"
 
 #

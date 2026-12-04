@@ -1,0 +1,11 @@
+#compdef git-tidy
+#description delete local branches whose remote branch is gone
+
+# zsh's _git lists a git-* command from PATH only if a _git-<name> function
+# like this one exists; line 2 is the description shown next to it.
+
+_arguments \
+  '(-y --yes)'{-y,--yes}'[delete merged branches without asking]' \
+  '(-n --dry-run)'{-n,--dry-run}'[list candidates and reasons, delete nothing]' \
+  '--no-fetch[skip fetch --prune origin and trust cached remote refs]' \
+  '(- *)'{-h,--help}'[show help]'

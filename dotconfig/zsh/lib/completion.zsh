@@ -51,3 +51,17 @@ zstyle ':completion:*:manuals.*' insert-sections true
 zstyle ':completion:*:options' list-colors '=^(-- *)=34'
 
 zstyle ':completion:*:*:scp:*' file-sort modification
+
+# ^X^F (as in Vim): complete the current word as a path, whatever the command
+# expects. Text up to the last = or : stays as a prefix (--bar=/x, -v /a:/x),
+# so this covers --opt=PATH without magic_equal_subst. Tab is unchanged.
+_complete_path() {
+  # After = or :, ~ would reach the program unexpanded, so spell out $HOME.
+  if compset -P '*[=:]' && [[ $PREFIX == '~' || $PREFIX == '~/'* ]]; then
+    PREFIX=$HOME${PREFIX#\~}
+  fi
+  _files
+}
+zle -C complete-path complete-word _generic
+zstyle ':completion:complete-path:*' completer _complete_path
+bindkey '^X^F' complete-path

@@ -10,6 +10,9 @@ bindkey ^Y accept-search
 bindkey -M emacs '^P' history-substring-search-up
 bindkey -M emacs '^N' history-substring-search-down
 
+# zsh-autosuggestions: accept the whole suggestion
+bindkey '^j' autosuggest-accept
+
 # make terminal command navigation sane again
 # bindkey '^[^[[D' backward-word
 # bindkey '^[^[[C' forward-word

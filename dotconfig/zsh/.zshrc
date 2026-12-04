@@ -202,9 +202,10 @@ autoload -Uz cdr
 source $ZSH/oh-my-zsh.sh
 
 # Homebrew-managed plugins and theme (see Brewfile), in the order oh-my-zsh
-# used to load them: plugins, then theme. zsh-syntax-highlighting loads here
-# rather than at the end of the file because lib/post_oh_my_zsh.zsh writes
-# into its ZSH_HIGHLIGHT_STYLES assoc array.
+# used to load them: plugins, then theme. They must load before lib/plugins.zsh,
+# which writes into their variables. On zsh >= 5.9, zsh-syntax-highlighting
+# hooks zle-line-pre-redraw instead of wrapping widgets, so it doesn't need
+# to be sourced at the very end.
 for brew_plugin (
   zsh-autosuggestions/zsh-autosuggestions.zsh
   zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

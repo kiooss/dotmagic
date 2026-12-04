@@ -1,4 +1,0 @@
-#!/bin/sh
-# Wrapper rather than a symlink: upstream's shebang asks for `python`, which
-# macOS no longer ships (only python3).
-exec python3 "$(dirname "$0")/../vendor/git-when-merged/src/git_when_merged.py" "$@"

@@ -57,6 +57,8 @@ brew "gh"
 brew "git-crypt"
 # Syntax-highlighting pager for git and diff output
 brew "git-delta"
+# Find where a commit was merged in git
+brew "git-when-merged"
 # Render markdown on the CLI
 brew "glow"
 # GNU implementation of the famous stream editor
@@ -107,6 +109,8 @@ brew "pgcli"
 brew "php@8.5"
 # PDF rendering library (based on the xpdf-3.0 code base)
 brew "poppler"
+# Theme for zsh
+brew "powerlevel10k"
 # Password generator
 brew "pwgen"
 # Interpreted, interactive, object-oriented programming language
@@ -145,6 +149,12 @@ brew "xcodegen"
 brew "yazi"
 # Feature-rich command-line audio/video downloader
 brew "yt-dlp"
+# Fish-like fast/unobtrusive autosuggestions for zsh
+brew "zsh-autosuggestions"
+# Additional completion definitions for zsh
+brew "zsh-completions"
+# Fish shell like syntax highlighting for zsh
+brew "zsh-syntax-highlighting"
 # Intelligent cloud storage platform
 cask "adrive"
 cask "nikitabobko/tap/aerospace"

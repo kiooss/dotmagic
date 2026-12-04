@@ -30,9 +30,8 @@ export ZSH="$HOME/.oh-my-zsh"
 # export is important if you want to use DOTFILES env in sub shell.
 export DOTFILES="$HOME/.dotfiles"
 
-ZSH_CUSTOM="$DOTFILES/zsh/omz_custom"
-# ZSH_THEME=""
-ZSH_THEME="powerlevel10k/powerlevel10k"
+# powerlevel10k comes from Homebrew and is sourced after oh-my-zsh below.
+ZSH_THEME=""
 
 # Remove duplicates in the following arrays.
 typeset -U path cdpath fpath manpath
@@ -136,9 +135,7 @@ plugins=(
   # tmuxinator
   # themes
   # z
-  zsh-autosuggestions
   zsh-navigation-tools
-  zsh-syntax-highlighting
 )
 
 plugins_on_need=(
@@ -194,8 +191,8 @@ fi
 # fpath {{{
 # autoload function in functions dir
 fpath=($ZDOTDIR/functions $fpath)
-# zsh-completions
-fpath=($DOTFILES/vendor/zsh-completions/src $fpath)
+# zsh-completions (Homebrew); (N-/) drops it when not installed.
+fpath=(${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-completions(N-/) $fpath)
 autoload -U $ZDOTDIR/functions/*(:t)
 
 autoload -Uz cdr
@@ -203,6 +200,20 @@ autoload -Uz cdr
 
 # Load oh-my-zsh
 source $ZSH/oh-my-zsh.sh
+
+# Homebrew-managed plugins and theme (see Brewfile), in the order oh-my-zsh
+# used to load them: plugins, then theme. zsh-syntax-highlighting loads here
+# rather than at the end of the file because lib/post_oh_my_zsh.zsh writes
+# into its ZSH_HIGHLIGHT_STYLES assoc array.
+for brew_plugin (
+  zsh-autosuggestions/zsh-autosuggestions.zsh
+  zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+  powerlevel10k/powerlevel10k.zsh-theme
+); do
+  brew_plugin=${HOMEBREW_PREFIX:-/opt/homebrew}/share/$brew_plugin
+  [[ -r $brew_plugin ]] && source $brew_plugin
+done
+unset brew_plugin
 
 # MY CUSTOM CONFIG {{{
 for config_file ($ZDOTDIR/lib/*.zsh); do

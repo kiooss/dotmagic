@@ -22,8 +22,8 @@ Homebrew install pass.
 ```sh
 git clone https://github.com/kiooss/dotmagic.git ~/.dotfiles
 cd ~/.dotfiles
-git submodule update --init --recursive
-brew bundle --file=Brewfile   # macOS packages (installs Homebrew deps)
+brew bundle --file=Brewfile   # macOS packages, incl. zsh plugins + powerlevel10k
+chmod go-w "$(brew --prefix)/share"  # else compinit rejects zsh-completions as insecure
 bin/dotlink sync              # symlink configs into $HOME and ~/.config
 ```
 
@@ -35,11 +35,11 @@ them as needed; `rbenv`/`ruby-build` are already in the `Brewfile`.
 ```sh
 cd ~/.dotfiles
 git pull --rebase --autostash origin master
-git submodule update --init --recursive
 ```
 
 The `upgrade_dotfiles` zsh function (from `dotconfig/zsh/lib/functions.zsh`)
-runs these two steps for you.
+runs this for you. Third-party zsh plugins, the powerlevel10k theme and
+`git-when-merged` are Homebrew formulae, so `brew upgrade` updates them.
 
 ## Linking
 

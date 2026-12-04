@@ -8,15 +8,13 @@ Personal dotfiles ("DOTMAGIC", `kiooss/dotmagic`) for macOS. Editor is Neovim, s
 
 ## Top-level layout (only the non-obvious bits)
 
-- Setup is manual (no bootstrap script): clone, `git submodule update --init --recursive`, `brew bundle --file=Brewfile`, then `bin/dotlink sync`. Update with `git pull --rebase --autostash` (the `upgrade_dotfiles` zsh function wraps this).
+- Setup is manual (no bootstrap script): clone, `brew bundle --file=Brewfile`, then `bin/dotlink sync`. Update with `git pull --rebase --autostash` (the `upgrade_dotfiles` zsh function wraps this).
 - `bin/dotlink` — the symlink engine (subcommands: sync / add / unlink). It scans three roots and links into `$HOME`:
   - `link/*.symlink` → `~/.<basename-without-symlink>` (e.g. `link/zshenv.symlink` → `~/.zshenv`)
   - `dotconfig/<name>/` → `~/.config/<name>/` (cross-platform XDG configs)
   - `config.mac/<name>/` → `~/.config/<name>/` (macOS-only, skipped on Linux)
   Pass `--force` to back up existing real files into `~/.backup/` before relinking. Without `--force`, existing non-symlink files are skipped with a warning. `dotlink add <tool> [--mac]` adopts an existing `~/.config/<tool>/` into `dotconfig/` (or `config.mac/` with `--mac`); `dotlink unlink <tool>` reverses it.
-- `Brewfile` — declarative Homebrew bundle (taps + brews + casks), the single source of truth for packages. Apply with `brew bundle --file=Brewfile`.
-- `zsh/omz_custom/` — oh-my-zsh customizations (plugins + powerlevel10k theme are git submodules).
-- `vendor/` — third-party code pulled as git submodules (see `.gitmodules`).
+- `Brewfile` — declarative Homebrew bundle (taps + brews + casks), the single source of truth for packages. Apply with `brew bundle --file=Brewfile`. This includes the third-party zsh pieces (powerlevel10k, zsh-autosuggestions, zsh-syntax-highlighting, zsh-completions) and `git-when-merged`. `.zshrc` sources them from `$HOMEBREW_PREFIX/share/` right after oh-my-zsh, not through OMZ's `plugins=()` / `ZSH_THEME`. The repo has no git submodules.
 - `hammerspoon/` — Hammerspoon Lua config; linked to `~/.hammerspoon/` separately by the user (not handled by `dotlink sync`).
 
 ## Working with symlinked configs
@@ -50,7 +48,6 @@ When adding an AeroSpace binding, search for the key first — `cmd-alt-ctrl-com
 ## Git workflow notes
 
 - Commit messages in this repo are intentionally terse and lowercase (`update.`, `install cargo.`, `disable markdownlint.`). Match that style — don't write multi-paragraph commits unless the change really warrants it.
-- The repo has **submodules**. After cloning, run `git submodule update --init --recursive`.
 - Several config files are gitignored because they hold local secrets/state — `hammerspoon/local_config.lua`, `hammerspoon/private.lua`, `dotconfig/zsh/.zshrc.local`, `config.mac/karabiner/.env`. Do not commit examples that overwrite these.
 
 ## What this repo is *not*

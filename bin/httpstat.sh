@@ -36,17 +36,26 @@ do
             echo "httpstat 0.0.1"
             exit 0
             ;;
-        '-w' | '--write-out')
-            continue
-            ;;
-        '-D' | '--dump-header')
-            continue
-            ;;
-        '-o' | '--output')
+        # httpstat sets these itself, so they are dropped. Each arm shifts before
+        # `continue`: that skips the shift at the bottom of the loop, and these
+        # arms used to spin forever on the same $1.
+        '-w' | '--write-out' | '-D' | '--dump-header' | '-o' | '--output')
+            shift  # the flag...
+            [[ $# -gt 0 ]] && shift  # ...and its value
             continue
             ;;
         '-s' | '--silent')
+            shift
             continue
+            ;;
+        # Common curl options that take a value: pass the value along too, or it
+        # would land in the `*)` arm below and replace the URL.
+        -H | --header | -X | --request | -d | --data | --data-raw | --data-binary | \
+        --data-urlencode | -F | --form | -u | --user | -A | --user-agent | \
+        -e | --referer | -b | --cookie | -x | --proxy | -m | --max-time | \
+        --connect-timeout | --resolve | --cacert | -E | --cert | --key)
+            args+=( "$1" )
+            [[ $# -gt 1 ]] && { args+=( "$2" ); shift; }
             ;;
         -*)
             args+=( "$1" )

@@ -194,23 +194,6 @@ if [[ "$OSTYPE" = darwin* ]]; then
   )
   # .zprofile already ran brew shellenv — don't fork brew again here.
   fpath=(${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh/site-functions $fpath)
-else
-  # plugin used in my dev machine.
-  plugins=(
-    $plugins
-    ssh-agent
-    command-not-found
-    symfony
-    symfony2
-  )
-
-  # don't use some plugin when run as root
-  [[ $(print -P "%#") == '#' ]] || plugins=($plugins rails rake-fast)
-
-  my_plugins=(
-    $my_plugins
-    tmux-pane-words
-  )
 fi
 # }}}
 
@@ -223,10 +206,6 @@ autoload -U $ZDOTDIR/functions/*(:t)
 
 autoload -Uz cdr
 # }}}
-
-# source $(brew --prefix)/share/zsh-autocomplete/zsh-autocomplete.plugin.zsh
-# bindkey '\t' menu-select "$terminfo[kcbt]" menu-select
-# bindkey -M menuselect '\t' menu-complete "$terminfo[kcbt]" reverse-menu-complete
 
 # Load oh-my-zsh
 source $ZSH/oh-my-zsh.sh
@@ -376,70 +355,6 @@ if [[ -s "$NVM_DIR/nvm.sh" ]]; then
   add-zsh-hook chpwd load-nvmrc
   load-nvmrc
 fi
-
-## https://wiki.archlinux.org/title/zsh#Persistent_rehash {{{
-if type pacman &>/dev/null; then
-  zshcache_time="$(date +%s%N)"
-
-  autoload -Uz add-zsh-hook
-
-  rehash_precmd() {
-    if [[ -a /var/cache/zsh/pacman ]]; then
-      local paccache_time="$(date -r /var/cache/zsh/pacman +%s%N)"
-      if (( zshcache_time < paccache_time )); then
-        rehash
-        zshcache_time="$paccache_time"
-      fi
-    fi
-  }
-
-  add-zsh-hook -Uz precmd rehash_precmd
-fi
-#}}}
-
-###-begin-pm2-completion-### {{{
-### credits to npm for the completion file model
-#
-# Installation: pm2 completion >> ~/.bashrc  (or ~/.zshrc)
-#
-
-if (( $+commands[pm2] )); then
-  COMP_WORDBREAKS=${COMP_WORDBREAKS/=/}
-  COMP_WORDBREAKS=${COMP_WORDBREAKS/@/}
-  export COMP_WORDBREAKS
-
-  if type complete &>/dev/null; then
-    _pm2_completion () {
-      local si="$IFS"
-      IFS=$'\n' COMPREPLY=($(COMP_CWORD="$COMP_CWORD" \
-                             COMP_LINE="$COMP_LINE" \
-                             COMP_POINT="$COMP_POINT" \
-                             pm2 completion -- "${COMP_WORDS[@]}" \
-                             2>/dev/null)) || return $?
-      IFS="$si"
-    }
-    complete -o default -F _pm2_completion pm2
-  elif type compctl &>/dev/null; then
-    _pm2_completion () {
-      local cword line point words si
-      read -Ac words
-      read -cn cword
-      let cword-=1
-      read -l line
-      read -ln point
-      si="$IFS"
-      IFS=$'\n' reply=($(COMP_CWORD="$cword" \
-                         COMP_LINE="$line" \
-                         COMP_POINT="$point" \
-                         pm2 completion -- "${words[@]}" \
-                         2>/dev/null)) || return $?
-      IFS="$si"
-    }
-    compctl -K _pm2_completion + -f + pm2
-  fi
-fi
-###-end-pm2-completion-###
-#}}}
 
 ### fix cursor type after exit nvim {{{
 _fix_cursor() {

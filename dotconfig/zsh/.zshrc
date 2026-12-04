@@ -481,13 +481,17 @@ cc-pro() { claude "$@"; }
 # instant prompt). Source: ipinfo.io. Manual refresh: `ipgeo`.
 _ipinfo_cache="${XDG_CACHE_HOME:-$HOME/.cache}/ipinfo.json"
 
-# Temp file is per-shell: several panes opening at once would otherwise share
-# one .tmp and could move each other's half-written download into place.
+# The temp file is per-process, so concurrent refreshes can't move each other's
+# half-written download into place. $sysparams[pid] rather than $$: in zsh, $$
+# stays the parent's pid inside ( ... ), so the background refresh and a manual
+# `ipgeo` in the same shell would share a name. Returns non-zero on failure so
+# `ipgeo` doesn't present the old cache as fresh.
+zmodload zsh/system 2>/dev/null
 _ipinfo_refresh() {
-  local tmp="$_ipinfo_cache.$$.tmp"
-  curl -fsS --max-time 5 "https://ipinfo.io/json" -o "$tmp" \
-    && mv "$tmp" "$_ipinfo_cache" \
-    || rm -f "$tmp"
+  local tmp="$_ipinfo_cache.${sysparams[pid]:-$$}.tmp"
+  rm -f $_ipinfo_cache.*.tmp(N.mm+10)  # left behind by refreshes killed mid-download
+  { curl -fsS --max-time 5 "https://ipinfo.io/json" -o "$tmp" &&
+      mv "$tmp" "$_ipinfo_cache"; } || { rm -f "$tmp"; return 1; }
 }
 
 _ipinfo_show() {
@@ -499,14 +503,19 @@ _ipinfo_show() {
 ipgeo() { _ipinfo_refresh && _ipinfo_show; }
 
 # Show cached value now, refresh for next time (only in interactive shells).
-# Refresh only once the cache is 10+ minutes old: every new tmux pane is a new
-# interactive shell, and each used to cost a request to ipinfo.io. After a
-# network/VPN switch, `ipgeo` refreshes immediately.
+# At most one background refresh per 10 minutes: every new tmux pane is a new
+# interactive shell, and each used to cost a request to ipinfo.io. The stamp is
+# claimed *before* the refresh starts, so a burst of panes (a restored session)
+# makes one request, not one each. After a network/VPN switch, `ipgeo`
+# refreshes immediately.
 if [[ -o interactive ]]; then
   _ipinfo_show
   () {
-    local -a fresh=( $_ipinfo_cache(N.mm-10) )
-    (( $#fresh )) || ( _ipinfo_refresh & ) >/dev/null 2>&1
+    local stamp="$_ipinfo_cache.stamp"
+    local -a fresh=( $stamp(N.mm-10) )
+    (( $#fresh )) && return
+    : >| "$stamp"
+    ( _ipinfo_refresh & ) >/dev/null 2>&1
   }
 fi
 # }}}

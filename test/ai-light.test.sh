@@ -32,8 +32,11 @@ check() { # check <desc> <expected> <actual>
 # installed halfway down the file means every test above it drives the real
 # light on the LAN and eats a network timeout per call.
 #
-# It logs each request's URL, and exits 22 (curl's HTTP-error code) when
-# CURL_SHOULD_FAIL is set, so the rejected-update path is exercised too.
+# CURL_SHOULD_FAIL makes the device reject the request (an HTTP error), and
+# CURL_FAIL_HOST does that for one host only, for the multi-host tests. Like
+# real curl, the stub only turns that into a failing exit (22) when --fail was
+# passed; without it an HTTP error body still exits 0 — which is exactly the
+# trap ai-light's --fail exists to avoid, so the tests can catch losing it.
 #
 # When CURL_SLOW is set it also dawdles, and records how many requests were in
 # flight at once — which is how the concurrency test checks that the lock really
@@ -54,7 +57,15 @@ if [ -n "${CURL_SLOW:-}" ]; then
   sleep 0.3
   rm -f "$CURL_INFLIGHT/$$"
 fi
-[ -n "${CURL_SHOULD_FAIL:-}" ] && exit 22
+rejected=${CURL_SHOULD_FAIL:-}
+fail_flag=
+for arg in "$@"; do
+  case "$arg" in
+    --fail | -f) fail_flag=1 ;;
+    "http://${CURL_FAIL_HOST:-//}/"*) rejected=1 ;;
+  esac
+done
+[ -n "$rejected" ] && [ -n "$fail_flag" ] && exit 22
 exit 0
 STUB
 chmod +x "$stubdir/curl"
@@ -68,6 +79,7 @@ fresh() { # start a test with an empty state dir and a clean request log
   export AI_LIGHT_DIR
   : >"$CURL_LOG"
   unset CURL_SHOULD_FAIL
+  unset CURL_FAIL_HOST
   unset CURL_SLOW
 }
 
@@ -223,6 +235,19 @@ check 'AI_LIGHT_HOSTS mirrors the winner to every host' \
   'http://10.0.0.1/state?value=ready http://10.0.0.2/state?value=ready' \
   "$(tr '\n' ' ' <"$CURL_LOG" | sed 's/ $//')"
 
+# Per-host bookkeeping is the point: a light that missed a push must be retried
+# on the next call even though the other one is already up to date.
+fresh
+export AI_LIGHT_HOSTS='10.0.0.1,10.0.0.2'
+CURL_FAIL_HOST=10.0.0.2 "$ai_light" set ready --source a
+: >"$CURL_LOG"
+"$ai_light" set ready --source a
+check 'only the host that missed a push is retried' \
+  'http://10.0.0.2/state?value=ready' "$(cat "$CURL_LOG")"
+check 'each host keeps its own .last' '.last.10_0_0_1 .last.10_0_0_2' \
+  "$(ls -A "$AI_LIGHT_DIR" | grep '^\.last' | tr '\n' ' ' | sed 's/ $//')"
+unset AI_LIGHT_HOSTS
+
 # --- ttl validation ------------------------------------------------------
 
 fresh
@@ -246,7 +271,7 @@ check 'a negative ttl is a usage error' '2' "$?"
 fresh
 CURL_SHOULD_FAIL=1 "$ai_light" set working --source a
 check 'a rejected update is not recorded in .last' 'absent' \
-  "$([ -s "$AI_LIGHT_DIR/$last_file" ] && echo present || echo absent)"
+  "$(ls -A "$AI_LIGHT_DIR" | grep -q '^\.last' && echo present || echo absent)"
 
 # --- concurrency ---------------------------------------------------------
 
@@ -270,8 +295,8 @@ unset CURL_SLOW
 
 check 'the lock serialises pushes (never two in flight)' '1' \
   "$(sort -rn "$CURL_PEAK" | head -1)"
-check 'concurrent pushes leave .last a real state' 'error' \
-  "$(cut -d' ' -f1 "$AI_LIGHT_DIR/$last_file" 2>/dev/null)"
+check 'concurrent pushes leave .last a real state' 'error - - ' \
+  "$(cat "$AI_LIGHT_DIR/$last_file" 2>/dev/null)"
 check 'concurrent pushes agree with the arbiter' 'error' "$(winner)"
 
 # --- summary -------------------------------------------------------------

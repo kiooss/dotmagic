@@ -8,8 +8,8 @@ end
 
 local debug = require("util.debug")
 
-if vim.env.VIMCONFIG then
-  return debug.switch(vim.env.VIMCONFIG)
+if vim.env.VIMCONFIG and debug.switch(vim.env.VIMCONFIG) ~= false then
+  return
 end
 
 require("config.lazy")()

@@ -42,13 +42,24 @@ function M.dump(value, opts)
   })
 end
 
+-- A single argument is shown as itself, even false or nil (the old
+-- `cond and value[1] or value` fell through to the table for a falsy one).
 function M.get_value(...)
-  local value = { ... }
-  return vim.islist(value) and vim.tbl_count(value) <= 1 and value[1] or value
+  if select("#", ...) == 1 then
+    return (...)
+  end
+  return { ... }
 end
 
+-- Returns false (and loads nothing) when the path doesn't exist, so init.lua
+-- can fall back to the normal config instead of starting with none.
 function M.switch(config)
-  config = vim.uv.fs_realpath(config)
+  local real = vim.uv.fs_realpath(config)
+  if not real then
+    vim.notify(("VIMCONFIG not found: %s"):format(config), vim.log.levels.ERROR)
+    return false
+  end
+  config = real
   local config_name = vim.fn.fnamemodify(config, ":p:~"):gsub("[\\/]", "."):gsub("^~%.", ""):gsub("%.$", "")
   local root = vim.fn.fnamemodify("~/.nvim/" .. config_name, ":p"):gsub("/$", "")
   vim.fn.mkdir(root, "p")

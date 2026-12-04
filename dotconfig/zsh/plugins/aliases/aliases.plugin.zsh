@@ -68,10 +68,6 @@ alias all_zle_user_widgets="zle -lL"
 alias all_zstyle="zstyle -L"
 alias all_zmodload="zmodload -L"
 
-# https://github.com/wincent/clipper
-# alias clip="nc localhost 8377"
-# alias clip="nc -U ~/.clipper.sock"
-
 alias fix-time="sudo systemctl restart ntp.service && ntpq -p"
 
 alias debug-nvim="NVIM_PYTHON_LOG_FILE=/tmp/log && NVIM_PYTHON_LOG_LEVEL=DEBUG nvim"

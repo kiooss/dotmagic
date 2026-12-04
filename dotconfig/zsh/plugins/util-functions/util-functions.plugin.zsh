@@ -217,50 +217,6 @@ function reload-fixture()
     sf hautelook_alice:doctrine:fixtures:load --append --no-interaction
 }
 
-function make-tags()
-{
-    if [[ -f $(find . -maxdepth 2 -mindepth 1 -name 'console' -type f) ]]; then
-        echo 'make php tags'
-        make-tags-php
-    elif [[ -f $(find . -maxdepth 2 -mindepth 1 -name 'application.rb' -type f) ]]; then
-        echo 'make ruby tags'
-        make-ruby-tags
-    else
-        echo 'Not a Symfony nor Rails project.'
-    fi
-}
-
-function make-tags-php()
-{
-    exctags -R \
-        --exclude=".svn" \
-        --exclude=".git" \
-        --exclude=".rsync_cache" \
-        --exclude="cache" \
-        --exclude="*.phar" \
-        --exclude="autocomplete.php" \
-        --exclude="Tests" \
-        --exclude="tests" \
-        --exclude="Test" \
-        --exclude="test" \
-        --exclude="tmp" \
-        --fields=+aimlS \
-        --languages=php \
-        --php-kinds=-av
-}
-
-function make-tags-ruby()
-{
-    exctags -R \
-        --exclude=".svn" \
-        --exclude=".git" \
-        --exclude=".rsync_cache" \
-        --exclude="log" \
-        --exclude="tmp" \
-        --regex-ruby='/^[ \t ]*scope[ \t ]*:([a-zA-Z0-9_]+)/\1/' \
-        --languages=ruby * $(bundle list --paths)
-}
-
 function find-f()
 {
     find . -type f -name "*$1*"

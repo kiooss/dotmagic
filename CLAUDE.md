@@ -55,5 +55,5 @@ When adding an AeroSpace binding, search for the key first — `cmd-alt-ctrl-com
 
 ## What this repo is *not*
 
-- No test suite, no CI, no linter beyond `.editorconfig` (2-space indent, tab for `*.snippets`). Do not invent commands like `npm test` or `make lint` — they don't exist.
+- No CI and no task runner. Checks are run by hand: `shellcheck <script>` for bash/sh scripts in `bin/` (shellcheck is in the Brewfile; it can't parse zsh, so use `zsh -n` for those), and `sh test/ai-light.test.sh` for `bin/ai-light` (the only test suite). Formatting is `.editorconfig` only (2-space indent, tab for `*.snippets`). Do not invent commands like `npm test` or `make lint` — they don't exist.
 - No package metadata (`package.json`, `Cargo.toml` at root, etc.). The only manifest is `Brewfile`.

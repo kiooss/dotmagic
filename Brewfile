@@ -127,6 +127,8 @@ brew "rom-tools"
 brew "rtk"
 # 7-Zip is a file archiver with a high compression ratio
 brew "sevenzip"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
 # Compressed read-only file system for Linux
 brew "squashfs"
 # Terminal multiplexer

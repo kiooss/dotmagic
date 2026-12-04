@@ -1,3 +1,4 @@
+tap "anomalyco/tap"
 tap "nikitabobko/tap"
 tap "tabularisdb/tabularis", "https://github.com/TabularisDB/homebrew-tabularis", trusted: true
 # Terminal monitor for AI coding agent sessions
@@ -90,6 +91,8 @@ brew "neovim"
 brew "nkf"
 # Create, run, and share large language models (LLMs)
 brew "ollama"
+# Open source AI coding agent for the terminal
+brew "anomalyco/tap/opencode"
 # Swiss-army knife of markup format conversion
 brew "pandoc"
 # Password manager

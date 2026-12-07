@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# One-shot, re-runnable setup for a new Mac. Usage: bin/bootstrap [--check]
+# Each setup step is one `step <name> <check> <apply> [hint]` line below.
+
+step() { # check passes → ✅; else apply (unless --check), re-check → 🔧 or ❌
+  if eval "$2" >/dev/null 2>&1; then r="✅ $1"
+  elif [ -z "${CHECK:-}" ] && eval "$3" && eval "$2" >/dev/null 2>&1; then r="🔧 $1"
+  else r="❌ $1${4:+ — $4}"; FAIL=1; fi
+  SUMMARY+="$r"$'\n'
+}
+linked() {
+  for f in link/*.symlink; do [ ~/."$(basename "$f" .symlink)" -ef "$f" ] || return; done
+  for d in dotconfig/*/; do d=${d%/}; [ ~/.config/"${d#dotconfig/}" -ef "$d" ] || return; done
+}
+plugins_ok() { # every `set -g @plugin 'owner/repo[#ref]'` has plugins/<repo>
+  [ -f ~/.config/tmux/tmux.conf ] &&
+    awk '/^set -g @plugin/ { gsub(/\047/, ""); sub(/#.*/, "", $4); n = split($4, a, "/"); print a[n] }' \
+      ~/.config/tmux/tmux.conf | while read -r p; do [ -d ~/.config/tmux/plugins/"$p" ] || return; done
+}
+nvim_ok() { # every plugin in lazy-lock.json is installed
+  [ -f ~/.config/nvim/lazy-lock.json ] &&
+    jq -r 'keys[]' ~/.config/nvim/lazy-lock.json | while read -r p; do [ -d ~/.local/share/nvim/lazy/"$p" ] || return; done
+}
+[ "${BASH_SOURCE[0]}" = "$0" ] || return 0

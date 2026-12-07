@@ -1,6 +1,6 @@
 function proxy-on() {
-  local HOST=${MY_PROXY_HOST:-localhost}
-  export https_proxy=http://$HOST:7890 http_proxy=http://$HOST:7890 all_proxy=socks5://$HOST:7890
+  local HOST=${MY_PROXY_HOST:-localhost} PORT=${MY_PROXY_PORT:-7890}
+  export https_proxy=http://$HOST:$PORT http_proxy=http://$HOST:$PORT all_proxy=socks5://$HOST:$PORT
   echo "on" > ~/.cache/proxy_state
 }
 

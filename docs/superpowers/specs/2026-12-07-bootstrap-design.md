@@ -53,9 +53,9 @@ Each step is one line: `step <name> <check-cmd> <apply-cmd> [hint]`. The
 runner: check passes → ✅; under `--check`, or apply fails, or check still
 fails after apply → ❌ + hint; else 🔧.
 
-1. **Preflight** — macOS; repo lives at `~/.dotfiles` (dotlink hardcodes it);
-   Xcode CLT present (`xcode-select -p`). If CLT is missing, start
-   `xcode-select --install` and stop with "re-run when it finishes".
+1. **Preflight** — macOS; repo lives at `~/.dotfiles` (dotlink hardcodes it).
+   (No CLT check: `git clone` already forced it, and the Homebrew installer
+   installs CLT itself.)
 2. **Homebrew** — install with the official installer if `brew` is absent;
    `eval "$(brew shellenv)"` for the rest of the run.
 3. **Links** — `bin/dotlink sync`. Runs *before* `brew bundle` so apps like
@@ -72,8 +72,8 @@ fails after apply → ❌ + hint; else 🔧.
 7. **tmux plugins** — clone tpm into `~/.config/tmux/plugins/tpm` (gitignored
    dir in the repo), then install the plugins declared in `tmux.conf`.
 8. **Neovim plugins** — headless lazy.nvim install.
-9. **terminfo** — compile `resources/terminfo/*.terminfo` with `tic`;
-   check via `infocmp`.
+9. ~~terminfo~~ — dropped: macOS ships `tmux-256color`, `tmux` and
+   `xterm-256color` (with italics); this machine has no `~/.terminfo`.
 10. **Hammerspoon config path** — `defaults write org.hammerspoon.Hammerspoon
     MJConfigFile "~/.config/hammerspoon/init.lua"`; check via `defaults read`.
 11. **Local (gitignored) files** — one row each:

@@ -4,6 +4,7 @@
 # Sources bin/bootstrap (which stops after its function definitions), so no
 # setup step ever runs. Each test gets a fresh temp dir; helper tests point
 # HOME at it.
+# shellcheck disable=SC2317 # -x follows bin/bootstrap to its final exit, which sourcing never reaches
 set -u
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -68,5 +69,17 @@ printf '{"a": {}, "b": {}}\n' > "$T/home/.config/nvim/lazy-lock.json"
 (HOME=$T/home nvim_ok); check "nvim: plugin b missing → 1" 1 $?
 mkdir "$L/b"
 (HOME=$T/home nvim_ok); check "nvim: all present → 0" 0 $?
+
+# brew_env must not reorder an existing PATH: it would hide e.g. nvm's npm
+# behind Homebrew's and make the Brewfile's npm entries look uninstalled.
+fresh; mkdir "$T/bin"; printf '#!/bin/sh\n' > "$T/bin/brew"; chmod +x "$T/bin/brew"
+check "brew_env: brew on PATH → PATH untouched" "$T/bin:/usr/bin:/bin" "$(PATH=$T/bin:/usr/bin:/bin; brew_env; echo "$PATH")"
+check "brew_env: no brew on PATH → Homebrew prepended" "/opt/homebrew/bin" "$(PATH=/usr/bin:/bin; brew_env; echo "${PATH%%:*}")"
+
+# --- CLI (runs the script; both cases exit before any step)
+out=$(bash "$root/bin/bootstrap" --chek 2>&1); check "bad flag → exit 2" 2 $?
+check "bad flag → usage" "usage: bin/bootstrap [--check]" "$out"
+fresh; out=$(HOME=$T/home bash "$root/bin/bootstrap" --check 2>&1); check "repo not at ~/.dotfiles → exit 1" 1 $?
+check "repo not at ~/.dotfiles → message" "bootstrap: needs macOS and the repo at ~/.dotfiles" "$out"
 
 exit $((fails > 0))

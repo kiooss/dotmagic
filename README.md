@@ -21,16 +21,13 @@ Homebrew install pass.
 
 ```sh
 git clone https://github.com/kiooss/dotmagic.git ~/.dotfiles
-cd ~/.dotfiles
-brew bundle --file=Brewfile   # macOS packages, incl. zsh plugins + powerlevel10k
-chmod go-w "$(brew --prefix)/share"  # else compinit rejects zsh-completions as insecure
-bin/dotlink sync              # symlink configs into $HOME and ~/.config
-# Hammerspoon reads ~/.config/hammerspoon instead of ~/.hammerspoon (restart it after)
-defaults write org.hammerspoon.Hammerspoon MJConfigFile "~/.config/hammerspoon/init.lua"
+~/.dotfiles/bin/bootstrap   # re-runnable; --check reports without changing anything
 ```
 
-Language toolchains (rbenv, pyenv, oh-my-zsh) are not auto-installed — install
-them as needed; `rbenv`/`ruby-build` are already in the `Brewfile`.
+It ends with one ✅/🔧/❌ row per step (Homebrew, links, Brewfile, oh-my-zsh,
+tmux/nvim plugins, Hammerspoon config path, local files) plus the few manual
+steps it can't do. Language toolchains (rbenv, pyenv) are not auto-installed —
+install them as needed; `rbenv`/`ruby-build` are already in the `Brewfile`.
 
 ## Upgrade
 

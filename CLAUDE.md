@@ -8,7 +8,7 @@ Personal dotfiles ("DOTMAGIC", `kiooss/dotmagic`) for macOS. Editor is Neovim, s
 
 ## Top-level layout (only the non-obvious bits)
 
-- Setup is manual (no bootstrap script): clone, `brew bundle --file=Brewfile`, then `bin/dotlink sync`. Update with `git pull --rebase --autostash`.
+- Setup is `bin/bootstrap` after cloning to `~/.dotfiles` (re-runnable; `--check` only reports). Each setup step is one `step <name> <check> <apply> [hint]` line in it — add new setup steps there, not to the README. Update with `git pull --rebase --autostash`.
 - `bin/dotlink` — the symlink engine (subcommands: sync / add / unlink). It scans two roots and links into `$HOME`:
   - `link/*.symlink` → `~/.<basename-without-symlink>` (e.g. `link/zshenv.symlink` → `~/.zshenv`)
   - `dotconfig/<name>/` → `~/.config/<name>/` (every XDG config, macOS-only ones included; there is no separate mac root)
@@ -47,9 +47,9 @@ When adding an AeroSpace binding, search for the key first — `cmd-alt-ctrl-com
 ## Git workflow notes
 
 - Commit messages in this repo are intentionally terse and lowercase (`update.`, `install cargo.`, `disable markdownlint.`). Match that style — don't write multi-paragraph commits unless the change really warrants it.
-- Several config files are gitignored because they hold local secrets/state — `dotconfig/hammerspoon/local_config.lua`, `dotconfig/hammerspoon/private.lua`, `dotconfig/zsh/.zshrc.local`, `dotconfig/karabiner/.env`. Do not commit examples that overwrite these.
+- Several config files are gitignored because they hold local secrets/state — `dotconfig/hammerspoon/local_config.lua`, `dotconfig/hammerspoon/private.lua`, `dotconfig/karabiner/.env`. `~/.zshrc.local` is the same kind of file but lives outside the repo (template: `dotconfig/zsh/.zshrc.local.template`). Do not commit examples that overwrite these.
 
 ## What this repo is *not*
 
-- No CI and no task runner. Checks are run by hand: `shellcheck <script>` for bash/sh scripts in `bin/` (shellcheck is in the Brewfile; it can't parse zsh, so use `zsh -n` for those), and `sh test/ai-light.test.sh` for `bin/ai-light` (the only test suite). Formatting is `.editorconfig` only (2-space indent, tab for `*.snippets`). Do not invent commands like `npm test` or `make lint` — they don't exist.
+- No CI and no task runner. Checks are run by hand: `shellcheck <script>` for bash/sh scripts in `bin/` (shellcheck is in the Brewfile; it can't parse zsh, so use `zsh -n` for those), `sh test/ai-light.test.sh` for `bin/ai-light`, and `bash test/bootstrap.test.sh` for `bin/bootstrap`. Formatting is `.editorconfig` only (2-space indent, tab for `*.snippets`). Do not invent commands like `npm test` or `make lint` — they don't exist.
 - No package metadata (`package.json`, `Cargo.toml` at root, etc.). The only manifest is `Brewfile`.

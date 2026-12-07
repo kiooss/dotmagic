@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One-shot, re-runnable setup for a new Mac. Usage: bin/bootstrap [--check]
 # Each setup step is one `step <name> <check> <apply> [hint]` line below.
+# shellcheck disable=SC2016,SC2088 # step arguments are single-quoted on purpose: step evals them
 
 step() { # check passes → ✅; else apply (unless --check), re-check → 🔧 or ❌
   if eval "$2" >/dev/null 2>&1; then r="✅ $1"
@@ -21,4 +22,34 @@ nvim_ok() { # every plugin in lazy-lock.json is installed
   [ -f ~/.config/nvim/lazy-lock.json ] &&
     jq -r 'keys[]' ~/.config/nvim/lazy-lock.json | while read -r p; do [ -d ~/.local/share/nvim/lazy/"$p" ] || return; done
 }
-[ "${BASH_SOURCE[0]}" = "$0" ] || return 0
+brew_env() { # put Homebrew on PATH only if it isn't there; never reorder an existing PATH
+  command -v brew >/dev/null || { [ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv bash)"; }
+}
+[ "${BASH_SOURCE[0]}" = "$0" ] || return 0 # sourced by test/bootstrap.test.sh
+
+case ${1:-} in --check) CHECK=1 ;; '') ;; *) echo 'usage: bin/bootstrap [--check]' >&2; exit 2 ;; esac
+cd "$(dirname "$0")/.." && [ "$(uname)" = Darwin ] && [ "$PWD" -ef ~/.dotfiles ] ||
+  { echo 'bootstrap: needs macOS and the repo at ~/.dotfiles' >&2; exit 1; }
+brew_env
+
+step Homebrew 'command -v brew' \
+  'sudo -v && NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" && brew_env'
+step links linked 'mkdir -p ~/.config && bin/dotlink sync' \
+  'conflicts listed above; bin/dotlink sync --force backs them up to ~/.backup'
+step Brewfile 'brew bundle check --no-upgrade --file=Brewfile' 'brew bundle install --no-upgrade --file=Brewfile'
+step 'brew share perms' '[ -z "$(find "$(brew --prefix)/share" -maxdepth 0 -perm +022)" ]' 'chmod go-w "$(brew --prefix)/share"'
+step oh-my-zsh '[ -f ~/.oh-my-zsh/oh-my-zsh.sh ]' 'git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh'
+step 'tmux plugins' plugins_ok \
+  'P=~/.config/tmux/plugins; { [ -d "$P/tpm" ] || git clone --depth=1 https://github.com/tmux-plugins/tpm "$P/tpm"; } && "$P/tpm/bin/install_plugins"'
+step 'nvim plugins' nvim_ok 'nvim --headless "+Lazy! sync" +qa'
+step 'Hammerspoon config path' \
+  '[ "$(defaults read org.hammerspoon.Hammerspoon MJConfigFile)" = "~/.config/hammerspoon/init.lua" ]' \
+  'defaults write org.hammerspoon.Hammerspoon MJConfigFile "~/.config/hammerspoon/init.lua"'
+step '~/.zshrc.local' '[ -f ~/.zshrc.local ] && ! cmp -s ~/.zshrc.local dotconfig/zsh/.zshrc.local.template' \
+  'cp -n dotconfig/zsh/.zshrc.local.template ~/.zshrc.local' 'fill in ~/.zshrc.local'
+step 'karabiner .env' '[ -f dotconfig/karabiner/.env ] && ! cmp -s dotconfig/karabiner/.env dotconfig/karabiner/.env.template' \
+  'cp -n dotconfig/karabiner/.env.template dotconfig/karabiner/.env' 'fill in dotconfig/karabiner/.env'
+
+printf '\n%s' "$SUMMARY"
+echo 'manual: grant Accessibility to Hammerspoon + AeroSpace, approve the Karabiner driver, restart Hammerspoon.'
+exit "${FAIL:-0}"

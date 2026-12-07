@@ -237,7 +237,7 @@ on-mode-changed = []
 
     # F8: re-sort every open window to its designated workspace.
     # Mapping lives in bin/aerospace-sort (single source of truth).
-    f8 = 'exec-and-forget /Users/yang/.dotfiles/bin/aerospace-sort'
+    f8 = 'exec-and-forget ~/.dotfiles/bin/aerospace-sort'
 
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes

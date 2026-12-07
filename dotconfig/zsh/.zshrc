@@ -379,7 +379,7 @@ fi
 # }}}
 
 # bun completions
-[ -s "/Users/yang/.bun/_bun" ] && source "/Users/yang/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 
 export CLAUDE_CODE_ENABLE_AUTO_MODE=1

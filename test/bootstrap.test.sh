@@ -66,9 +66,11 @@ mkdir "$P/plugins/tmux"
 fresh; L=$T/home/.local/share/nvim/lazy; mkdir -p "$T/home/.config/nvim" "$L/a"
 (HOME=$T/home nvim_ok); check "nvim: no lockfile → 1" 1 $?
 printf '{"a": {}, "b": {}}\n' > "$T/home/.config/nvim/lazy-lock.json"
-(HOME=$T/home nvim_ok); check "nvim: plugin b missing → 1" 1 $?
-mkdir "$L/b"
-(HOME=$T/home nvim_ok); check "nvim: all present → 0" 0 $?
+(HOME=$T/home nvim_ok); check "nvim: lockfile but lazy.nvim not installed → 1" 1 $?
+mkdir "$L/lazy.nvim"
+# lazy keeps lock entries for disabled plugins after `sync` cleans their dirs;
+# such an entry ("b" here) must not make the row ❌ forever.
+(HOME=$T/home nvim_ok); check "nvim: lock entry without a dir (disabled plugin) → 0" 0 $?
 
 # brew_env must not reorder an existing PATH: it would hide e.g. nvm's npm
 # behind Homebrew's and make the Brewfile's npm entries look uninstalled.

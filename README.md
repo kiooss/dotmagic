@@ -24,10 +24,10 @@ git clone https://github.com/kiooss/dotmagic.git ~/.dotfiles
 ~/.dotfiles/bin/bootstrap   # re-runnable; --check reports without changing anything
 ```
 
-It ends with one ✅/🔧/❌ row per step (Homebrew, links, Brewfile, oh-my-zsh,
-tmux/nvim plugins, Hammerspoon config path, local files) plus the few manual
-steps it can't do. Language toolchains (rbenv, pyenv) are not auto-installed —
-install them as needed; `rbenv`/`ruby-build` are already in the `Brewfile`.
+It ends with one ✅/🔧/❌ row per step plus the few manual steps it can't do;
+the steps themselves live only in `bin/bootstrap`. Language toolchains (rbenv,
+pyenv) are not auto-installed — install them as needed; `rbenv`/`ruby-build`
+are already in the `Brewfile`.
 
 ## Upgrade
 

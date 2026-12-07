@@ -18,9 +18,9 @@ plugins_ok() { # every `set -g @plugin 'owner/repo[#ref]'` has plugins/<repo>
     awk '/^set -g @plugin/ { gsub(/\047/, ""); sub(/#.*/, "", $4); n = split($4, a, "/"); print a[n] }' \
       ~/.config/tmux/tmux.conf | while read -r p; do [ -d ~/.config/tmux/plugins/"$p" ] || return; done
 }
-nvim_ok() { # every plugin in lazy-lock.json is installed
-  [ -f ~/.config/nvim/lazy-lock.json ] &&
-    jq -r 'keys[]' ~/.config/nvim/lazy-lock.json | while read -r p; do [ -d ~/.local/share/nvim/lazy/"$p" ] || return; done
+nvim_ok() { # lazy did its first install; it installs anything missing itself on every start,
+  # and keeps lock entries for disabled plugins, so per-entry checks could stay ❌ forever
+  [ -f ~/.config/nvim/lazy-lock.json ] && [ -d ~/.local/share/nvim/lazy/lazy.nvim ]
 }
 brew_env() { # put Homebrew on PATH only if it isn't there; never reorder an existing PATH
   command -v brew >/dev/null || { [ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv bash)"; }
@@ -41,7 +41,7 @@ step 'brew share perms' '[ -z "$(find "$(brew --prefix)/share" -maxdepth 0 -perm
 step oh-my-zsh '[ -f ~/.oh-my-zsh/oh-my-zsh.sh ]' 'git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh'
 step 'tmux plugins' plugins_ok \
   'P=~/.config/tmux/plugins; { [ -d "$P/tpm" ] || git clone --depth=1 https://github.com/tmux-plugins/tpm "$P/tpm"; } && "$P/tpm/bin/install_plugins"'
-step 'nvim plugins' nvim_ok 'nvim --headless "+Lazy! sync" +qa'
+step 'nvim plugins' nvim_ok 'nvim --headless "+Lazy! install" +qa'
 step 'Hammerspoon config path' \
   '[ "$(defaults read org.hammerspoon.Hammerspoon MJConfigFile)" = "~/.config/hammerspoon/init.lua" ]' \
   'defaults write org.hammerspoon.Hammerspoon MJConfigFile "~/.config/hammerspoon/init.lua"'

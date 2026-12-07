@@ -49,8 +49,6 @@ brew "fzf"
 brew "gcalcli"
 # GNU compiler collection
 brew "gcc"
-# Open-source, cross-platform JavaScript runtime environment
-brew "node"
 # GitHub command-line tool
 brew "gh"
 # Enable transparent encryption/decryption of files in a git repo
@@ -81,22 +79,22 @@ brew "jq"
 brew "lazygit"
 # Next-gen compiler infrastructure
 brew "llvm"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
 # Easily convert Marp Markdown files into static HTML/CSS, PDF, PPT and images
 brew "marp-cli"
 # Deep clean and optimize your Mac
 brew "mole"
 # CLI for MySQL with auto-completion and syntax highlighting
 brew "mycli"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@3"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # Network Kanji code conversion Filter (NKF)
 brew "nkf"
 # Create, run, and share large language models (LLMs)
 brew "ollama"
-# Open source AI coding agent for the terminal
-brew "anomalyco/tap/opencode"
+# Cryptography and SSL/TLS Toolkit
+brew "openssl@3"
 # Swiss-army knife of markup format conversion
 brew "pandoc"
 # Password manager
@@ -224,6 +222,8 @@ cask "ngrok"
 cask "obsidian"
 # Toolbox companion for QMK Firmware
 cask "qmk-toolbox"
+# Instant messaging tool
+cask "qq"
 # Imaging utility to install operating systems to a microSD card
 cask "raspberry-pi-imager"
 # Move and resize windows using keyboard shortcuts or snap areas

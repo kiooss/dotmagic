@@ -222,8 +222,6 @@ cask "ngrok"
 cask "obsidian"
 # Toolbox companion for QMK Firmware
 cask "qmk-toolbox"
-# Instant messaging tool
-cask "qq"
 # Imaging utility to install operating systems to a microSD card
 cask "raspberry-pi-imager"
 # Move and resize windows using keyboard shortcuts or snap areas

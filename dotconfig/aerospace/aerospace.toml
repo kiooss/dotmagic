@@ -286,8 +286,3 @@ run = ['move-node-to-workspace T', 'workspace T']
 [[on-window-detected]]
 if.app-id = 'com.tinyspeck.slackmacgap'
 run = ['move-node-to-workspace S', 'workspace S']
-
-# ゲーム -> フローティング
-[[on-window-detected]]
-if.app-id = 'com.libretro.dist.RetroArch'
-run = ['layout floating']

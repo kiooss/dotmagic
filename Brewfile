@@ -226,8 +226,6 @@ cask "qmk-toolbox"
 cask "raspberry-pi-imager"
 # Move and resize windows using keyboard shortcuts or snap areas
 cask "rectangle"
-# Frontend for emulators, game engines and media players (OpenGL graphics API)
-cask "retroarch"
 # Open source virtual/remote desktop application
 cask "rustdesk"
 # System monitor for the menu bar

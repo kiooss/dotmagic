@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# Pick a URL from a tmux pane's visible content with fzf and open it.
-# Usage: tmux-url-fzf <pane_id>
+# Pick a URL or a file path from a tmux pane's visible content with fzf and open it.
+# Usage: tmux-url-fzf [--list] [<pane_id>]
+#   --list  print the candidates (display<TAB>target) instead of opening fzf
 set -uo pipefail
+
+list=0
+if [ "${1:-}" = "--list" ]; then list=1; shift; fi
 
 # Resolve the source pane. display-popup does NOT format-expand its command
 # argument, so a binding can't pass #{pane_id}; from inside the popup the
 # active pane still resolves to the launching pane, so query it directly.
 pane="${1:-$(tmux display-message -p '#{pane_id}')}"
+# Relative paths are resolved against the pane's working directory.
+cwd="$(tmux display-message -p -t "$pane" '#{pane_current_path}')"
 
 # Resolve the browser opener once.
 case "$(uname)" in
@@ -14,41 +20,78 @@ case "$(uname)" in
   *)      opener="xdg-open" ;;
 esac
 
-# Capture the visible pane (-J joins wrapped lines so split URLs survive),
-# pull out URLs, promote bare www. hosts, strip trailing punctuation,
-# reverse to most-recent-first, and dedup preserving order.
+text="$(tmux capture-pane -p -J -t "$pane")"
+
+# Pull out URLs (-J joins wrapped lines so split URLs survive), promote bare
+# www. hosts, strip trailing punctuation, reverse to most-recent-first, and
+# dedup preserving order. Each line is "display<TAB>target"; the display starts
+# with a coloured kind label (url / file), which fzf also matches on.
 urls="$(
-  tmux capture-pane -p -J -t "$pane" \
-    | grep -oE "(https?://|www\.)[A-Za-z0-9._~:/?#@!\$&'()*+,;=%-]*[A-Za-z0-9/]" \
+  printf '%s\n' "$text" \
+    | grep -oE "(https?://|file://|www\.)[A-Za-z0-9._~:/?#@!\$&'()*+,;=%-]*[A-Za-z0-9/]" \
     | sed -E 's#\\.*##' \
     | sed -E 's#^www\.#https://www.#' \
     | sed -E 's#[],.;:!?"'"'"'>)}]+$##' \
     | awk 'NF' \
     | tail -r \
-    | awk '!seen[$0]++'
+    | awk '!seen[$0]++ { printf "\033[35murl \033[0m %s\t%s\n", $0, $0 }'
 )"
 
-if [ -z "$urls" ]; then
+# Pull out paths of files that exist (absolute, ~/ or relative to the pane's
+# directory). Tokens are split on whitespace, quotes, brackets and Japanese
+# punctuation; "quoted strings" are also tried whole so paths with spaces work.
+# A trailing :line[:col] (file references) and trailing punctuation are dropped.
+# Runs on bytes, so non-ASCII file names are passed through unchanged.
+files="$(
+  printf '%s\n' "$text" \
+    | PANE_CWD="$cwd" perl -ne '
+        BEGIN { $cwd = $ENV{PANE_CWD}; $home = $ENV{HOME} }
+        my @toks = /"([^"]+)"/g;
+        push @toks, split /(?:[\s`"\x27<>()\[\]{}|*]|「|」|『|』|（|）|【|】|、|。|，|：|│|⎿)+/;
+        for my $t (@toks) {
+          next if $t eq "" || $t =~ m{^[A-Za-z][A-Za-z0-9+.-]*://};
+          $t =~ s/\\$//;
+          $t =~ s/[.,;:!?]+$//;
+          $t =~ s/:\d+(?::\d+)?(?:-\d+)?$//;
+          next unless $t =~ m{/} || $t =~ /\.[A-Za-z0-9]{1,8}$/;
+          my $abs = $t =~ m{^~/} ? $home . substr($t, 1) : $t =~ m{^/} ? $t : "$cwd/$t";
+          push @hits, "\e[36mfile\e[0m $t\t$abs" if -f $abs;
+        }
+        END { my %seen; print "$_\n" for grep { !$seen{(split /\t/)[1]}++ } reverse @hits }
+      '
+)"
+
+items="$(printf '%s\n%s\n' "$urls" "$files" | awk 'NF')"
+
+if [ "$list" = 1 ]; then
+  [ -n "$items" ] && printf '%s\n' "$items"
+  exit 0
+fi
+
+if [ -z "$items" ]; then
   # The popup itself is bordered (-b rounded); just print the notice.
   d=$'\033[2m'; r=$'\033[0m'
-  printf 'no URLs on this pane\n%spress any key%s\n' "$d" "$r"
+  printf 'no URLs or files on this pane\n%spress any key%s\n' "$d" "$r"
   # -E closes the popup on exit; pause so the message is readable.
   read -rn1 -s
   exit 0
 fi
 
-selected="$(printf '%s\n' "$urls" \
+selected="$(printf '%s\n' "$items" \
   | fzf --multi \
-        --prompt='url> ' \
+        --ansi \
+        --delimiter='\t' \
+        --with-nth=1 \
+        --prompt='open> ' \
         --pointer='▶' \
         --header='enter:open  tab:multi  esc:cancel' \
         --info=inline \
         --color='prompt:magenta,pointer:magenta,header:8' \
-        --preview='echo {}' \
+        --preview='echo {2}' \
         --preview-window='down,1,border-top,wrap')" || exit 0
 
 [ -z "$selected" ] && exit 0
 
-while IFS= read -r url; do
-  [ -n "$url" ] && "$opener" "$url"
+while IFS=$'\t' read -r _ target; do
+  [ -n "$target" ] && "$opener" "$target"
 done <<< "$selected"

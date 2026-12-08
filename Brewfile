@@ -1,6 +1,5 @@
 tap "anomalyco/tap"
 tap "nikitabobko/tap"
-tap "tabularisdb/tabularis", "https://github.com/TabularisDB/homebrew-tabularis", trusted: true
 # Terminal monitor for AI coding agent sessions
 brew "abtop"
 # Download with resuming and segmented downloading
@@ -230,8 +229,6 @@ cask "rectangle"
 cask "rustdesk"
 # System monitor for the menu bar
 cask "stats"
-# Lightweight, developer-focused database management tool
-cask "tabularisdb/tabularis/tabularis"
 # Desktop client for Telegram messenger
 cask "telegram-desktop"
 # Video communication and virtual meeting platform

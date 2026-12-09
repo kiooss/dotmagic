@@ -22,6 +22,7 @@ node_modules/
 /dotconfig/nvim/.luarc.json
 /dotconfig/nvim/lazy-lock.json
 /dotconfig/lazygit/state.yml
+/dotconfig/lazygit/github_pull_requests.json
 /dotconfig/tmux/plugins
 /dotconfig/pgcli/history
 /dotconfig/pgcli/log

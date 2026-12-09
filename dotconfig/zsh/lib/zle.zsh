@@ -31,6 +31,13 @@ goto-gitroot() {
 zle -N goto-gitroot
 bindkey '^g' goto-gitroot
 
+# <alt+o>: `open .` — reveal the current directory in Finder, keeping the typed line.
+open-cwd() {
+  command open -- "$PWD"
+}
+zle -N open-cwd
+bindkey '\eo' open-cwd
+
 # autosuggest-accept-line() {
 #   zle autosuggest-accept
 #   zle accept-line

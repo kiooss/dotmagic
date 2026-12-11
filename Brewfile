@@ -173,8 +173,6 @@ cask "cyberduck"
 cask "dolphin"
 # Client for the Dropbox cloud storage service
 cask "dropbox"
-# App for note taking, organising, task lists, and archiving
-cask "evernote"
 # Web browser
 cask "firefox"
 # Type family for source code designed by David Jonathan Ross

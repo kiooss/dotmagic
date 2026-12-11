@@ -187,12 +187,16 @@ cask "font-jetbrains-mono-nerd-font"
 cask "font-monaspace"
 # Japanese programming typeface combining Monaspace and IBM Plex Sans JP
 cask "font-moralerspace"
+# Sans serif typeface for Japanese (Google Fonts; used in shared Office docs)
+cask "font-noto-sans-jp"
 # Japanese programming typeface combining IBM Plex Mono and IBM Plex Sans JP
 cask "font-plemol-jp"
 # Japanese IBM Plex coding typeface with invisible full-width spaces
 cask "font-plemol-jp-hs"
 # Japanese IBM Plex coding typeface patched with Nerd Fonts icons
 cask "font-plemol-jp-nf"
+# Japanese Mincho (serif) typeface from Google Fonts
+cask "font-shippori-mincho"
 # Icon-only font providing Nerd Fonts symbols for terminal fallback
 cask "font-symbols-only-nerd-font"
 # Japanese JetBrains Mono variant with Nerd Fonts icons

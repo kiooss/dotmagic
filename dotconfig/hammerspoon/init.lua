@@ -143,6 +143,17 @@ local cmdShiftMappings = {
   --   end,
   -- },
   { "v", "Show clipboard history", partial(clipboard.show, clipboard) },
+  {
+    "m",
+    "Minimize all windows",
+    function()
+      for _, w in ipairs(hs.window.visibleWindows()) do
+        if w:isStandard() then
+          w:minimize()
+        end
+      end
+    end,
+  },
 }
 
 for _, v in ipairs(cmdShiftMappings) do

@@ -242,22 +242,46 @@ fi
 # }}}
 
 # FZF {{{
-export FZF_DEFAULT_COMMAND='fd --type f'
+# One file source for every entry point (plain fzf, CTRL-T, ALT-C, **<Tab>):
+# fd with hidden files, .gitignore honored inside git repos.
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
 export FZF_DEFAULT_OPTS="--height 100% --reverse --border --history=$HOME/.fzf_history"
-export FZF_CTRL_R_OPTS="--preview-window up:3 --preview 'echo {}'"
-export FZF_CTRL_T_OPTS="--preview '[[ \$(file --mime {}) =~ binary ]] && echo {} is a binary file || (bat --color=always --style=numbers --decorations=always --line-range=:500 {} || batcat --color=always --style=numbers --decorations=always --line-range=:500 {} || cat {}) 2> /dev/null | head -500'"
+export FZF_CTRL_T_COMMAND='fd --hidden --follow --exclude .git'
+export FZF_CTRL_T_OPTS="--preview 'if [[ -d {} ]]; then tree -C {} | head -200; else bat --color=always --style=numbers --decorations=always --line-range=:500 {}; fi'"
+export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+export FZF_ALT_C_OPTS="--preview 'tree -C {} | head -200'"
+export FZF_CTRL_R_OPTS="--preview-window up:3:wrap --preview 'printf \"%s\\n\" {2..}'"
 (( $+commands[fzf] )) && source <(fzf --zsh)
 
+_fzf_compgen_path() { fd --hidden --follow --exclude .git . "$1" }
+_fzf_compgen_dir()  { fd --type d --hidden --follow --exclude .git . "$1" }
+
+# ssh **<Tab> hosts: ssh config only (no known_hosts, /etc/hosts or raw IPs).
+_fzf_ssh_hosts() {
+  setopt localoptions nonomatch
+  command cat ~/.ssh/config ~/.ssh/conf.d/* /etc/ssh/ssh_config 2> /dev/null |
+    command grep -i '^\s*host\(name\)\? ' |
+    awk '{for (i = 2; i <= NF; i++) print $i}' |
+    command grep -v '[*?]' |
+    command grep -Ev '([0-9]{1,3}\.){3}[0-9]{1,3}' |
+    sort -u
+}
+
+# Same shape as upstream _fzf_complete_ssh (path completion after -i/-F/-E,
+# keeps a typed user@ prefix); only the host source differs.
 _fzf_complete_ssh() {
-  _fzf_complete +m -- "$@" < <(
-    setopt localoptions nonomatch
-    # command cat <(command tail -n +1 ~/.ssh/config ~/.ssh/conf.d/* /etc/ssh/ssh_config 2> /dev/null | command grep -i '^\s*host\(name\)\? ' | awk '{for (i = 2; i <= NF; i++) print $1 " " $i}' | command grep -v '[*?]') \
-    #     <(command grep -oE '^[[a-z0-9.,:-]+' ~/.ssh/known_hosts | tr ',' '\n' | tr -d '[' | awk '{ print $1 " " $1 }') \
-    #     <(command grep -v '^\s*\(#\|$\)' /etc/hosts | command grep -Fv '0.0.0.0') |
-    #     awk '{if (length($2) > 0) {print $2}}' | sort -u
-    command cat <(command tail -n +1 ~/.ssh/config ~/.ssh/conf.d/* /etc/ssh/ssh_config 2> /dev/null | command grep -i '^\s*host\(name\)\? ' | awk '{for (i = 2; i <= NF; i++) print $1 " " $i}' | command grep -v '[*?]' ) |
-        awk '{if (length($2) > 0) {print $2}}' | command grep -Ev "([0-9]{1,3}[\.]){3}[0-9]{1,3}" | sort -u
-  )
+  local -a tokens
+  tokens=(${(z)1})
+  case ${tokens[-1]} in
+    -i|-F|-E)
+      _fzf_path_completion "$prefix" "$1"
+      ;;
+    *)
+      local user
+      [[ $prefix =~ @ ]] && user="${prefix%%@*}@"
+      _fzf_complete +m -- "$@" < <(_fzf_ssh_hosts | awk -v user="$user" '{print user $0}')
+      ;;
+  esac
 }
 
 _fzf_comprun() {

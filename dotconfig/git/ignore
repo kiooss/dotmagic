@@ -63,3 +63,5 @@ pyrightconfig.json
 .superpowers/
 
 .playwright-mcp/
+
+.codegraph/
